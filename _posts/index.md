@@ -58,3 +58,5 @@ Diante da imensidão cósmica, a oportunidade do Kairós vivido com atenção pl
 Entre o canto do bem-te-vi, o grito súbito e os galhos tortos do ipê-amarelo que aguardam 2027, um voto de afeto, liberdade e beleza.
 ### 📄 [Descanso ativo](./2026-11-01-descanso-ativo.html) <span class="word-count">[1 min]</span>
 Entre o ipê e o concreto inacabado, o repouso vigilante da atenção plena.
+### 📄 [Tempo precioso](./2026-11-26-tempo-precioso.html) <span class="word-count">[1 min]</span>
+Sob chuva e trânsito travado, a conversa atenta transforma o trajeto em Kairós e faz tocar o infinito.
