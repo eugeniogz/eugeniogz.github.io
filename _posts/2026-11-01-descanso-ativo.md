@@ -13,4 +13,4 @@ tags:
   - Natureza
 --- 
 
-O carcará voa soberano entre ipês e tijolos. Repousa sobre o prédio inacabado. Mas, descanso é presença — asas e o horizonte.
+O carcará voa soberano entre ipês e tijolos. Repousa sobre o prédio inacabado. Mas descanso é presença — horizonte e ave.
