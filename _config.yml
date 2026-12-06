@@ -23,6 +23,7 @@ exclude:
   - .git
   - .vscode
   - _aux
+  - AGENTS.md
   - Gemfile
   - Gemfile.lock
   - vendor
