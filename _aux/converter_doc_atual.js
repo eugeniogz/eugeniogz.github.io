@@ -45,7 +45,7 @@ function onDocsHomepage(e) {
         )
         .addWidget(
           CardService.newTextButton()
-            .setText("📋 Copiar Markdown (Janela)")
+            .setText("📋 Ver / Copiar Markdown")
             .setOnClickAction(CardService.newAction().setFunctionName("acaoCopiarCard"))
         )
     );
@@ -53,16 +53,157 @@ function onDocsHomepage(e) {
   return card.build();
 }
 
-function acaoConverterCard() {
-  converterDocumentoAtualParaMarkdown();
-  return CardService.newActionResponseBuilder()
-    .setNotification(CardService.newNotification().setText("✅ Convertido e salvo com sucesso!"))
-    .build();
+/**
+ * Gera a prévia do Markdown do documento ativo sem depender de DocumentApp.getUi().
+ */
+function gerarPreviaDocumentoAtual() {
+  const doc = DocumentApp.getActiveDocument();
+  if (!doc) {
+    throw new Error('Nenhum documento ativo encontrado.');
+  }
+
+  const docId = doc.getId();
+  const docFile = DriveApp.getFileById(docId);
+  const nomeDocOriginal = doc.getName();
+
+  // 1. Determina a pasta de destino correspondente
+  const pastaDestinoInfo = determinarPastaDestino(docFile);
+  const pastaDestino = pastaDestinoInfo.pasta;
+  const isPostsFolder = pastaDestinoInfo.isPosts;
+
+  // 2. Determina o nome do arquivo .md (slug)
+  const nomeDocLimpo = nomeDocOriginal.replace(/\.(md|html|tex)$/i, '');
+  const nomeSlug = slugifyFileName(nomeDocLimpo);
+  let nomeMarkdown = `${nomeSlug}.md`;
+
+  // Se for pasta de posts, adiciona a data YYYY-MM-DD se ainda não estiver no slug
+  if (isPostsFolder) {
+    const dateObj = docFile.getLastUpdated();
+    const dateStr = Utilities.formatDate(dateObj, Session.getScriptTimeZone(), "yyyy-MM-dd");
+    if (!/^\d{4}-\d{2}-\d{2}-/.test(nomeSlug)) {
+      nomeMarkdown = `${dateStr}-${nomeSlug}.md`;
+    }
+  }
+
+  // 3. Converte o documento para Markdown
+  const resultado = getMarkdownFromActiveDoc(doc, docFile, nomeDocOriginal, nomeSlug, pastaDestino, nomeMarkdown);
+
+  return {
+    nomeDocOriginal: nomeDocOriginal,
+    nomeMarkdown: nomeMarkdown,
+    pastaDestino: pastaDestino,
+    caminhoDestinoExibicao: pastaDestinoInfo.caminhoExibicao || pastaDestino.getName(),
+    resultado: resultado
+  };
 }
 
+/**
+ * Converte e salva/atualiza o arquivo .md no Google Drive sem depender de DocumentApp.getUi().
+ */
+function executarConversaoDocumentoAtual() {
+  const previa = gerarPreviaDocumentoAtual();
+  const conteudoMarkdown = previa.resultado.markdownContent;
+
+  let arquivoCriadoOuAtualizado = null;
+  let acaoRealizada = 'criado';
+
+  const arquivosExistentes = previa.pastaDestino.getFilesByName(previa.nomeMarkdown);
+  if (arquivosExistentes.hasNext()) {
+    arquivoCriadoOuAtualizado = arquivosExistentes.next();
+    arquivoCriadoOuAtualizado.setContent(conteudoMarkdown);
+    acaoRealizada = 'atualizado';
+  } else {
+    arquivoCriadoOuAtualizado = previa.pastaDestino.createFile(previa.nomeMarkdown, conteudoMarkdown, MIME_MARKDOWN);
+    acaoRealizada = 'criado';
+  }
+
+  return {
+    nomeMarkdown: previa.nomeMarkdown,
+    caminhoDestinoExibicao: previa.caminhoDestinoExibicao,
+    tempoLeitura: previa.resultado.tempoLeitura,
+    tags: previa.resultado.tags,
+    acaoRealizada: acaoRealizada,
+    url: arquivoCriadoOuAtualizado.getUrl()
+  };
+}
+
+/**
+ * Ação do botão lateral: converte e exibe o resultado em um card nativo do CardService
+ * (não exige o escopo script.container.ui).
+ */
+function acaoConverterCard() {
+  try {
+    const info = executarConversaoDocumentoAtual();
+    const tagsTexto = info.tags.length > 0 ? info.tags.join(', ') : 'Nenhuma';
+
+    const card = CardService.newCardBuilder()
+      .setHeader(CardService.newCardHeader().setTitle(`✅ Arquivo ${info.acaoRealizada}`))
+      .addSection(
+        CardService.newCardSection()
+          .addWidget(CardService.newKeyValue().setTopLabel("Arquivo").setContent(info.nomeMarkdown))
+          .addWidget(CardService.newKeyValue().setTopLabel("Pasta Destino").setContent(info.caminhoDestinoExibicao))
+          .addWidget(CardService.newKeyValue().setTopLabel("Tempo de Leitura").setContent(`${info.tempoLeitura} min`))
+          .addWidget(CardService.newKeyValue().setTopLabel("Tags").setContent(tagsTexto))
+          .addWidget(
+            CardService.newTextButton()
+              .setText("🔗 Abrir arquivo no Drive")
+              .setOpenLink(CardService.newOpenLink().setUrl(info.url))
+          )
+      )
+      .build();
+
+    return CardService.newActionResponseBuilder()
+      .setNavigation(CardService.newNavigation().pushCard(card))
+      .setNotification(CardService.newNotification().setText(`✅ ${info.nomeMarkdown} ${info.acaoRealizada} com sucesso!`))
+      .build();
+  } catch (error) {
+    Logger.log('Erro na conversão (card): ' + error.toString());
+    return CardService.newActionResponseBuilder()
+      .setNotification(CardService.newNotification().setText(`❌ Erro: ${error.message}`))
+      .build();
+  }
+}
+
+/**
+ * Ação do botão lateral: exibe a prévia do Markdown diretamente no painel lateral via CardService
+ * (não chama Ui.showModalDialog e não exige o escopo script.container.ui).
+ */
 function acaoCopiarCard() {
-  exibirMarkdownModal();
-  return CardService.newActionResponseBuilder().build();
+  try {
+    const previa = gerarPreviaDocumentoAtual();
+    const tagsTexto = previa.resultado.tags.length > 0 ? previa.resultado.tags.join(', ') : 'Nenhuma';
+
+    const card = CardService.newCardBuilder()
+      .setHeader(
+        CardService.newCardHeader()
+          .setTitle("📋 Prévia do Markdown")
+          .setSubtitle(previa.nomeMarkdown)
+      )
+      .addSection(
+        CardService.newCardSection()
+          .addWidget(CardService.newTextParagraph().setText(
+            `<b>Destino:</b> ${previa.caminhoDestinoExibicao}<br>` +
+            `<b>Tags:</b> ${tagsTexto}`
+          ))
+          .addWidget(
+            CardService.newTextInput()
+              .setFieldName("markdown_preview")
+              .setTitle("Clique no campo e pressione Ctrl+A depois Ctrl+C")
+              .setMultiline(true)
+              .setValue(previa.resultado.markdownContent)
+          )
+      )
+      .build();
+
+    return CardService.newActionResponseBuilder()
+      .setNavigation(CardService.newNavigation().pushCard(card))
+      .build();
+  } catch (error) {
+    Logger.log('Erro na prévia (card): ' + error.toString());
+    return CardService.newActionResponseBuilder()
+      .setNotification(CardService.newNotification().setText(`❌ Erro ao gerar prévia: ${error.message}`))
+      .build();
+  }
 }
 /**
  * Evento disparado quando o complemento é instalado pelo usuário.
@@ -100,61 +241,14 @@ function converterDocumentoAtualParaMarkdown() {
   const ui = DocumentApp.getUi();
 
   try {
-    const doc = DocumentApp.getActiveDocument();
-    if (!doc) {
-      ui.alert('Erro', 'Nenhum documento ativo encontrado.', ui.ButtonSet.OK);
-      return;
-    }
+    const info = executarConversaoDocumentoAtual();
 
-    const docId = doc.getId();
-    const docFile = DriveApp.getFileById(docId);
-    const nomeDocOriginal = doc.getName();
-
-    // 1. Determina a pasta de destino correspondente
-    const pastaDestinoInfo = determinarPastaDestino(docFile);
-    const pastaDestino = pastaDestinoInfo.pasta;
-    const isPostsFolder = pastaDestinoInfo.isPosts;
-
-    // 2. Determina o nome do arquivo .md (slug)
-    const nomeDocLimpo = nomeDocOriginal.replace(/\.(md|html|tex)$/i, '');
-    const nomeSlug = slugifyFileName(nomeDocLimpo);
-    let nomeMarkdown = `${nomeSlug}.md`;
-
-    // Se for pasta de posts, adiciona a data YYYY-MM-DD se ainda não estiver no slug
-    if (isPostsFolder) {
-      const dateObj = docFile.getLastUpdated();
-      const dateStr = Utilities.formatDate(dateObj, Session.getScriptTimeZone(), "yyyy-MM-dd");
-      if (!/^\d{4}-\d{2}-\d{2}-/.test(nomeSlug)) {
-        nomeMarkdown = `${dateStr}-${nomeSlug}.md`;
-      }
-    }
-
-    // 3. Converte o documento para Markdown
-    const resultado = getMarkdownFromActiveDoc(doc, docFile, nomeDocOriginal, nomeSlug, pastaDestino);
-    const conteudoMarkdown = resultado.markdownContent;
-
-    // 4. Salva ou atualiza o arquivo .md na pasta de destino
-    let arquivoCriadoOuAtualizado = null;
-    let acaoRealizada = 'criado';
-
-    const arquivosExistentes = pastaDestino.getFilesByName(nomeMarkdown);
-    if (arquivosExistentes.hasNext()) {
-      arquivoCriadoOuAtualizado = arquivosExistentes.next();
-      arquivoCriadoOuAtualizado.setContent(conteudoMarkdown);
-      acaoRealizada = 'atualizado';
-    } else {
-      arquivoCriadoOuAtualizado = pastaDestino.createFile(nomeMarkdown, conteudoMarkdown, MIME_MARKDOWN);
-      acaoRealizada = 'criado';
-    }
-
-    // 5. Mensagem de sucesso ao usuário
-    const caminhoDestinoExibicao = pastaDestinoInfo.caminhoExibicao || pastaDestino.getName();
-    const msg = `✅ Arquivo Markdown ${acaoRealizada} com sucesso!\n\n` +
-      `📄 Nome: ${nomeMarkdown}\n` +
-      `📁 Pasta Destino: ${caminhoDestinoExibicao}\n` +
-      `⏱️ Tempo de Leitura: ${resultado.tempoLeitura} min\n` +
-      `🏷️ Tags: ${resultado.tags.length > 0 ? resultado.tags.join(', ') : 'Nenhuma'}\n\n` +
-      `Link do arquivo: ${arquivoCriadoOuAtualizado.getUrl()}`;
+    const msg = `✅ Arquivo Markdown ${info.acaoRealizada} com sucesso!\n\n` +
+      `📄 Nome: ${info.nomeMarkdown}\n` +
+      `📁 Pasta Destino: ${info.caminhoDestinoExibicao}\n` +
+      `⏱️ Tempo de Leitura: ${info.tempoLeitura} min\n` +
+      `🏷️ Tags: ${info.tags.length > 0 ? info.tags.join(', ') : 'Nenhuma'}\n\n` +
+      `Link do arquivo: ${info.url}`;
 
     ui.alert('Conversão Concluída!', msg, ui.ButtonSet.OK);
 
@@ -166,24 +260,15 @@ function converterDocumentoAtualParaMarkdown() {
 
 /**
  * Exibe o Markdown gerado em uma janela modal com botão para copiar diretamente.
+ * Requer o escopo https://www.googleapis.com/auth/script.container.ui no appsscript.json.
  */
 function exibirMarkdownModal() {
   const ui = DocumentApp.getUi();
 
   try {
-    const doc = DocumentApp.getActiveDocument();
-    if (!doc) {
-      ui.alert('Erro', 'Nenhum documento ativo encontrado.', ui.ButtonSet.OK);
-      return;
-    }
-
-    const docId = doc.getId();
-    const docFile = DriveApp.getFileById(docId);
-    const nomeDocOriginal = doc.getName();
-    const pastaDestinoInfo = determinarPastaDestino(docFile);
-    const nomeSlug = slugifyFileName(nomeDocOriginal.replace(/\.(md|html|tex)$/i, ''));
-
-    const resultado = getMarkdownFromActiveDoc(doc, docFile, nomeDocOriginal, nomeSlug, pastaDestinoInfo.pasta);
+    const previa = gerarPreviaDocumentoAtual();
+    const nomeDocOriginal = previa.nomeDocOriginal;
+    const resultado = previa.resultado;
 
     const escapeHtml = (str) => {
       return (str || '')
@@ -375,9 +460,41 @@ function determinarPastaDestino(docFile) {
 }
 
 /**
+ * Faz parse de uma string inline de tags (ex: "Tag1, Tag2", "[Tag1, Tag2]", "Tag1; Tag2").
+ */
+function parseTagsInline(rawValue) {
+  if (!rawValue) return [];
+  let cleaned = normalizarAspas(rawValue).trim();
+  cleaned = cleaned.replace(/\.\s*$/, '').trim();
+  if (cleaned.startsWith('[') && cleaned.endsWith(']')) {
+    cleaned = cleaned.slice(1, -1).trim();
+  }
+  if (!cleaned) return [];
+
+  return cleaned
+    .split(/[,;]/)
+    .map(t => t.replace(/^\s*[-*•–—#]+\s*/, '').trim())
+    .map(t => normalizarTag(t))
+    .filter(t => t.length > 0);
+}
+
+/**
+ * Faz parse de um item de lista de tag (ex: "- Atenção", "• Presença", "Atenção").
+ */
+function extrairTagsDeLinhaLista(lineText) {
+  if (!lineText) return [];
+  const trimmed = lineText.trim();
+  if (!trimmed || /^-{3,}$/.test(trimmed)) return [];
+  const withoutBullet = trimmed.replace(/^[-*•–—]\s*/, '').trim();
+  if (!withoutBullet) return [];
+  // Caso o usuário tenha colocado múltiplas tags separadas por vírgula em um item
+  return parseTagsInline(withoutBullet);
+}
+
+/**
  * Converte o documento ativo para Markdown com Front Matter Jekyll.
  */
-function getMarkdownFromActiveDoc(doc, docFile, originalFileName, fileSlug, pastaDestino) {
+function getMarkdownFromActiveDoc(doc, docFile, originalFileName, fileSlug, pastaDestino, nomeMarkdownDestino) {
   let markdown = '';
   let tags = [];
   let semanticOrderScore = 0.0;
@@ -415,7 +532,6 @@ function getMarkdownFromActiveDoc(doc, docFile, originalFileName, fileSlug, past
   // Cálculo de tempo de leitura
   tempoLeitura = calcularTempoLeitura(fullText);
 
-  let contentElementsInReverse = [];
   let tagsFound = false;
   let scoreFound = false;
   let customTitle = null;
@@ -428,90 +544,296 @@ function getMarkdownFromActiveDoc(doc, docFile, originalFileName, fileSlug, past
   let redirectFrom = [];
   let redirectFromFound = false;
 
-  // 1. Extração de metadados em passagem reversa (do fim para o início)
-  for (let i = body.getNumChildren() - 1; i >= 0; i--) {
-    const element = body.getChild(i);
+  // Coleta todos os elementos filhos do documento em ordem natural
+  const allElements = [];
+  const totalChildren = body.getNumChildren();
+  for (let i = 0; i < totalChildren; i++) {
+    allElements.push(body.getChild(i));
+  }
 
-    if (element.getType() === DocumentApp.ElementType.PARAGRAPH) {
-      const paragraph = element.asParagraph();
-      const text = paragraph.getText().trim();
-      let isMetadata = false;
+  // Conjunto de índices identificados como metadados (não entram no corpo final)
+  const metadataIndices = new Set();
 
-      const tagMatch = text.match(/^\s*tags:\s*(.*)/im);
-      if (tagMatch && !tagsFound) {
-        const tagsString = tagMatch[1].replace(/\.\s*$/, "");
-        tags = tagsString.split(',')
-          .map(tag => normalizarTag(tag))
-          .filter(tag => tag.length > 0);
-        tagsFound = true;
-        isMetadata = true;
+  // Helper para consumir itens subsequentes (parágrafos "- item" ou LIST_ITEM do Docs)
+  // pertencentes a um campo YAML de lista (como tags: ou redirect_from:)
+  const consumirListaSubsequente = (startIdx, normalizerFn) => {
+    const collected = [];
+    let j = startIdx + 1;
+    while (j < allElements.length) {
+      const nextElem = allElements[j];
+      const nextType = nextElem.getType();
+
+      if (nextType === DocumentApp.ElementType.LIST_ITEM) {
+        const liLines = nextElem.asListItem().getText().split(/\r?\n|\r/);
+        let foundAny = false;
+        for (const liLine of liLines) {
+          const parsed = normalizerFn(liLine);
+          if (parsed.length > 0) {
+            collected.push(...parsed);
+            foundAny = true;
+          }
+        }
+        if (foundAny || !nextElem.asListItem().getText().trim()) {
+          metadataIndices.add(j);
+          j++;
+          continue;
+        }
+        break;
       }
 
-      const scoreMatch = text.match(REGEX_ORDENACAO);
-      if (scoreMatch && !scoreFound) {
+      if (nextType === DocumentApp.ElementType.PARAGRAPH) {
+        const nextRaw = nextElem.asParagraph().getText();
+        const nextTrimmed = nextRaw.trim();
+        if (!nextTrimmed) {
+          // Só ignora linha em branco se houver outro item de lista logo em seguida
+          if (j + 1 < allElements.length) {
+            const peek = allElements[j + 1];
+            const peekType = peek.getType();
+            const peekTxt = peekType === DocumentApp.ElementType.PARAGRAPH ? peek.asParagraph().getText().trim() : '';
+            if (peekType === DocumentApp.ElementType.LIST_ITEM || (/^[-*•–—]\s*\S/.test(peekTxt) && !/^-{3,}$/.test(peekTxt))) {
+              metadataIndices.add(j);
+              j++;
+              continue;
+            }
+          }
+          break;
+        }
+        if (/^-{3,}$/.test(nextTrimmed)) {
+          break;
+        }
+        const subLines = nextRaw.split(/\r?\n|\r/).map(l => l.trim()).filter(Boolean);
+        const allAreBullets = subLines.length > 0 && subLines.every(l => /^[-*•–—]\s*\S/.test(l) && !/^-{3,}$/.test(l));
+        if (allAreBullets) {
+          for (const sl of subLines) {
+            collected.push(...normalizerFn(sl));
+          }
+          metadataIndices.add(j);
+          j++;
+          continue;
+        }
+        break;
+      }
+
+      break;
+    }
+    return collected;
+  };
+
+  // 1. Extração de metadados (suporta chaves em parágrafos individuais, múltiplas linhas via Shift+Enter,
+  //    tags inline "tags: A, B", array "[A, B]", lista YAML "- A" e listas com marcadores do Google Docs)
+  for (let i = 0; i < allElements.length; i++) {
+    if (metadataIndices.has(i)) continue;
+    const element = allElements[i];
+
+    if (element.getType() !== DocumentApp.ElementType.PARAGRAPH) {
+      continue;
+    }
+
+    const rawParaText = element.asParagraph().getText();
+    const lines = rawParaText.split(/\r?\n|\r/);
+    const nonEmptyLines = lines.map(l => l.trim()).filter(Boolean);
+    if (nonEmptyLines.length === 0) continue;
+
+    let allLinesAreMetadata = true;
+    let matchedAnyMetadata = false;
+    let activeListKey = null; // 'tags' | 'redirect_from' para linhas internas de um mesmo parágrafo
+
+    for (let li = 0; li < lines.length; li++) {
+      const line = lines[li].trim();
+      if (!line) continue;
+      if (/^-{3,}$/.test(line)) {
+        activeListKey = null;
+        continue;
+      }
+
+      // Continuação de lista dentro do mesmo parágrafo (Shift+Enter após tags: ou redirect_from:)
+      if (activeListKey && /^[-*•–—]\s*\S/.test(line)) {
+        if (activeListKey === 'tags') {
+          const parsed = extrairTagsDeLinhaLista(line);
+          if (parsed.length > 0) {
+            tags.push(...parsed);
+            tagsFound = true;
+          }
+        } else if (activeListKey === 'redirect_from') {
+          const rf = line.replace(/^[-*•–—]\s*/, '').trim().replace(/^['"]|['"]$/g, '');
+          if (rf) {
+            redirectFrom.push(rf);
+            redirectFromFound = true;
+          }
+        }
+        matchedAnyMetadata = true;
+        continue;
+      }
+
+      activeListKey = null;
+      let lineIsMeta = false;
+
+      const tagMatch = line.match(/^\s*tags?:\s*(.*)$/i);
+      if (tagMatch) {
+        const inlineTags = parseTagsInline(tagMatch[1]);
+        if (inlineTags.length > 0) {
+          tags = inlineTags;
+          tagsFound = true;
+        } else {
+          activeListKey = 'tags';
+          tags = [];
+        }
+        lineIsMeta = true;
+      }
+
+      const scoreMatch = !lineIsMeta ? line.match(REGEX_ORDENACAO) : null;
+      if (scoreMatch) {
         const scoreStr = scoreMatch[1].replace(',', '.');
         semanticOrderScore = parseFloat(scoreStr) || semanticOrderScore;
         scoreFound = true;
         noIndex = false;
-        isMetadata = true;
+        lineIsMeta = true;
       }
 
-      const footerMatch = text.match(/^\s*(?:Footer|Fotter):\s*(n[ãa]o|no)/im);
-      if (footerMatch && hasNavigationFooter) {
+      const footerMatch = !lineIsMeta ? line.match(/^\s*(?:Footer|Fotter):\s*(n[ãa]o|no)\s*$/i) : null;
+      if (footerMatch) {
         hasNavigationFooter = false;
         noIndex = false;
-        isMetadata = true;
+        lineIsMeta = true;
       }
 
-      const titleMatch = text.match(/^\s*(?:T[ií]tulo|Title):\s*(.+)$/i);
-      if (titleMatch && !titleFound) {
+      const titleMatch = !lineIsMeta ? line.match(/^\s*(?:T[ií]tulo|Title):\s*(.+)$/i) : null;
+      if (titleMatch) {
         customTitle = normalizarAspas(titleMatch[1]).replace(/^["'“`”‘'«»]+|["'“`”‘'«»]+$/g, '').trim();
         titleFound = true;
-        isMetadata = true;
+        lineIsMeta = true;
       }
 
-      const descMatch = text.match(/^\s*(?:desc|Desc|descrição|Descrição|description|Description):\s*(.+)$/i);
-      if (descMatch && !customDesc) {
+      const descMatch = !lineIsMeta ? line.match(/^\s*(?:desc|descri[cç][aã]o|description):\s*(.+)$/i) : null;
+      if (descMatch) {
         customDesc = normalizarAspas(descMatch[1]).replace(/^["'“`”‘'«»]+|["'“`”‘'«»]+$/g, '').trim();
-        isMetadata = true;
+        lineIsMeta = true;
       }
 
-      const redirectMatch = text.match(/^\s*(?:redirect_from|redirect|redirecionamento):\s*(.*)/i);
-      if (redirectMatch && !redirectFromFound) {
-        const redirectString = redirectMatch[1].replace(/\.\s*$/, "").trim();
+      const redirectMatch = !lineIsMeta ? line.match(/^\s*(?:redirect_from|redirect|redirecionamento):\s*(.*)$/i) : null;
+      if (redirectMatch) {
+        const redirectString = redirectMatch[1].replace(/\.\s*$/, "").trim().replace(/^\[|\]$/g, '');
         if (redirectString) {
           redirectFrom = redirectString.split(',')
             .map(r => r.trim().replace(/^['"]|['"]$/g, ''))
             .filter(r => r.length > 0);
+          redirectFromFound = true;
+        } else {
+          activeListKey = 'redirect_from';
+          redirectFrom = [];
         }
-        redirectFromFound = true;
-        isMetadata = true;
+        lineIsMeta = true;
       }
 
-      const pillarMatch = text.match(/^\s*(?:Pilar|pillar):\s*["'“`”‘'«»]?(.*?)["'“`”‘'«»]?\s*$/i);
-      if (pillarMatch && !pillar) {
+      const pillarMatch = !lineIsMeta ? line.match(/^\s*(?:Pilar|pillar):\s*["'“`”‘'«»]?(.*?)["'“`”‘'«»]?\s*$/i) : null;
+      if (pillarMatch) {
         pillar = normalizarAspas(pillarMatch[1]).replace(/^["'“`”‘'«»]+|["'“`”‘'«»]+$/g, '').trim();
-        isMetadata = true;
+        lineIsMeta = true;
       }
 
-      const dateMatch = text.match(/^\s*(?:date|data):\s*["'“`”‘'«»]?(.*?)["'“`”‘'«»]?\s*$/i);
-      if (dateMatch && !customDateStr) {
+      const dateMatch = !lineIsMeta ? line.match(/^\s*(?:date|data):\s*["'“`”‘'«»]?(.*?)["'“`”‘'«»]?\s*$/i) : null;
+      if (dateMatch) {
         customDateStr = normalizarAspas(dateMatch[1]).replace(/^["'“`”‘'«»]+|["'“`”‘'«»]+$/g, '').trim();
-        isMetadata = true;
+        lineIsMeta = true;
       }
 
-      const layoutMatch = text.match(/^\s*(?:layout|Layout):\s*["'“`”‘'«»]?(.*?)["'“`”‘'«»]?\s*$/i);
-      if (layoutMatch && !customDocLayout) {
+      const layoutMatch = !lineIsMeta ? line.match(/^\s*(?:layout|Layout):\s*["'“`”‘'«»]?(.*?)["'“`”‘'«»]?\s*$/i) : null;
+      if (layoutMatch) {
         customDocLayout = normalizarAspas(layoutMatch[1]).replace(/^["'“`”‘'«»]+|["'“`”‘'«»]+$/g, '').trim();
-        isMetadata = true;
+        lineIsMeta = true;
       }
 
-      if (isMetadata) {
-        continue;
+      // Outras chaves de frontmatter que possam existir no bloco colado no Doc
+      if (!lineIsMeta && /^\s*(?:reading_time|semantic_order|no_index|navigation_footer):\s*.*$/i.test(line)) {
+        lineIsMeta = true;
+      }
+
+      if (lineIsMeta) {
+        matchedAnyMetadata = true;
+      } else {
+        allLinesAreMetadata = false;
       }
     }
 
-    contentElementsInReverse.push(element);
+    if (activeListKey === 'tags') {
+      const subTags = consumirListaSubsequente(i, extrairTagsDeLinhaLista);
+      if (subTags.length > 0) {
+        tags.push(...subTags);
+        tagsFound = true;
+      }
+    } else if (activeListKey === 'redirect_from') {
+      const subRedirects = consumirListaSubsequente(i, l => {
+        const r = l.trim().replace(/^[-*•–—]\s*/, '').trim().replace(/^['"]|['"]$/g, '');
+        return r ? [r] : [];
+      });
+      if (subRedirects.length > 0) {
+        redirectFrom.push(...subRedirects);
+        redirectFromFound = true;
+      }
+    }
+
+    if (matchedAnyMetadata && allLinesAreMetadata) {
+      metadataIndices.add(i);
+    }
+  }
+
+  // Deduplica tags preservando ordem
+  if (tags.length > 0) {
+    const seenTags = new Set();
+    tags = tags.filter(t => {
+      const key = t.toLowerCase();
+      if (seenTags.has(key)) return false;
+      seenTags.add(key);
+      return true;
+    });
+  }
+
+  // Fallback: se o Google Doc não definiu tags (ou descrição), preserva do .md já existente na pasta de destino
+  if (pastaDestino && (tags.length === 0 || !customDesc)) {
+    try {
+      const targetMdName = nomeMarkdownDestino || `${fileSlug}.md`;
+      const existingFiles = pastaDestino.getFilesByName(targetMdName);
+      if (existingFiles.hasNext()) {
+        const existingMdContent = existingFiles.next().getBlob().getDataAsString();
+        const fmMatch = existingMdContent.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+        if (fmMatch) {
+          const fmText = fmMatch[1];
+          if (tags.length === 0) {
+            const tagsBlockMatch = fmText.match(/^tags:\s*\n((?:\s*-\s*.*(?:\n|$))+)/im);
+            if (tagsBlockMatch) {
+              tags = tagsBlockMatch[1]
+                .split('\n')
+                .map(line => {
+                  const m = line.match(/^\s*-\s*(.+)$/);
+                  return m ? normalizarTag(m[1]) : '';
+                })
+                .filter(Boolean);
+            } else {
+              const tagsInlineMatch = fmText.match(/^tags:\s*\[(.*?)\]/im);
+              if (tagsInlineMatch) {
+                tags = parseTagsInline(tagsInlineMatch[1]);
+              }
+            }
+          }
+          if (!customDesc) {
+            const existingDescMatch = fmText.match(/^(description|desc):\s*["']?(.*?)["']?\s*$/im);
+            if (existingDescMatch && existingDescMatch[2].trim()) {
+              descKey = existingDescMatch[1].toLowerCase();
+              customDesc = existingDescMatch[2].trim();
+            }
+          }
+        }
+      }
+    } catch (e) {
+      Logger.log(`[AVISO] Falha ao ler frontmatter do .md existente: ${e.toString()}`);
+    }
+  }
+
+  const contentElements = [];
+  for (let i = 0; i < allElements.length; i++) {
+    if (!metadataIndices.has(i)) {
+      contentElements.push(allElements[i]);
+    }
   }
 
   // Título do documento
@@ -543,6 +865,12 @@ function getMarkdownFromActiveDoc(doc, docFile, originalFileName, fileSlug, past
     markdown += `pillar: "${cleanPillar}"\n`;
   }
 
+  if (isPostsFolder) {
+    const dateObj = docFile.getLastUpdated();
+    const dateTimeStr = customDateStr ? customDateStr : Utilities.formatDate(dateObj, Session.getScriptTimeZone(), "yyyy-MM-dd HH:mm:ss");
+    markdown += `date: ${dateTimeStr}\n`;
+  }
+
   if (noIndex) {
     markdown += `no_index: true\n`;
   }
@@ -565,18 +893,10 @@ function getMarkdownFromActiveDoc(doc, docFile, originalFileName, fileSlug, past
     });
   }
 
-  if (isPostsFolder) {
-    const dateObj = docFile.getLastUpdated();
-    const dateTimeStr = customDateStr ? customDateStr : Utilities.formatDate(dateObj, Session.getScriptTimeZone(), "yyyy-MM-dd HH:mm:ss");
-    markdown += `date: ${dateTimeStr}\n`;
-  }
-
   markdown += `---\n\n`;
 
   // 3. Conversão do Corpo do Documento
-  const contentElements = contentElementsInReverse.reverse();
-
-  // Filtrar elementos residuais de metadados no início
+  // Filtrar elementos residuais de metadados no início (ex: delimitadores --- e linhas vazias)
   let firstNonMetaIndex = 0;
   let inFrontMatterBlock = false;
 
@@ -593,10 +913,13 @@ function getMarkdownFromActiveDoc(doc, docFile, originalFileName, fileSlug, past
         firstNonMetaIndex = i + 1;
         continue;
       }
-      if (inFrontMatterBlock || txt.match(/^(layout|title|t[ií]tulo|date|data|pillar|pilar|reading_time|semantic_order|tags|no_index|navigation_footer|desc|descri[cç][aã]o|description):\s*/i)) {
+      if (inFrontMatterBlock || txt.match(/^(layout|title|t[ií]tulo|date|data|pillar|pilar|reading_time|semantic_order|tags?|no_index|navigation_footer|desc|descri[cç][aã]o|description):\s*/i)) {
         firstNonMetaIndex = i + 1;
         continue;
       }
+    } else if (inFrontMatterBlock && elem.getType() === DocumentApp.ElementType.LIST_ITEM) {
+      firstNonMetaIndex = i + 1;
+      continue;
     }
     break;
   }

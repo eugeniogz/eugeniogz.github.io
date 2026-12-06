@@ -3,7 +3,7 @@ layout: post
 title: "Nuvens carregadas"
 reading_time: 1
 semantic_order: 0
-description: "Diante da tempestade anunciada pela incerteza, a vida está acima do tempo nublado, em nuvens alvas de esperança."
+description: "Diante da tempestade anunciada pela incerteza, a vida está acima da intempérie, voando sobre as nuvens da esperança."
 pillar: "Atenção"
 date: 2026-12-06 07:18:00
 tags:
