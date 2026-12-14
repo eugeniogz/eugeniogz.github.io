@@ -2,6 +2,41 @@
 layout: default
 ---
 
+<style>
+.reflexao-focus-hidden {
+  display: none !important;
+}
+.reflexao-card-focused {
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.14);
+  transform: translateY(-1px);
+}
+.reflexao-focus-bar {
+  display: flex;
+  justify-content: center;
+  margin: 1.5rem 0 2rem;
+}
+.btn-show-all-reflexoes {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.65rem 1.25rem;
+  border-radius: 999px;
+  border: 1px solid rgba(128, 128, 128, 0.35);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+}
+.btn-show-all-reflexoes:hover {
+  background: rgba(128, 128, 128, 0.12);
+  border-color: rgba(128, 128, 128, 0.6);
+  transform: translateY(-1px);
+}
+</style>
+
 <div id="reflexoes-container">
   {{ content }}
 </div>
@@ -110,6 +145,41 @@ layout: default
   const nodes = Array.from(container.childNodes);
   let currentSectionTitle = currentPillar.name;
   const newElements = [];
+  const usedItemIds = new Set();
+
+  function slugifyItem(text) {
+    const words = String(text || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, ' ')
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean);
+    const selected = [];
+    let len = 0;
+    for (const w of words) {
+      if (selected.length >= 6) break;
+      const nextLen = len + (selected.length ? 1 : 0) + w.length;
+      if (selected.length > 0 && nextLen > 60) break;
+      selected.push(w);
+      len = nextLen;
+    }
+    return selected.join('-');
+  }
+
+  function nextUniqueItemId(baseId) {
+    const id = baseId || 'reflexao';
+    if (!usedItemIds.has(id)) {
+      usedItemIds.add(id);
+      return id;
+    }
+    let n = 2;
+    while (usedItemIds.has(`${id}-${n}`)) n++;
+    const unique = `${id}-${n}`;
+    usedItemIds.add(unique);
+    return unique;
+  }
 
   // Header do Pilar
   const headerContainer = document.createElement('div');
@@ -136,6 +206,7 @@ layout: default
       currentSectionTitle = node.innerText.trim();
       const sectionDiv = document.createElement('div');
       sectionDiv.className = 'reflexao-section-title';
+      if (node.id) sectionDiv.id = node.id;
       sectionDiv.innerHTML = `<span>✧</span> ${currentSectionTitle}`;
       newElements.push(sectionDiv);
       return;
@@ -144,16 +215,17 @@ layout: default
     // Parágrafo com reflexão e data (-- DD/MM/AA)
     if (tagName === 'p') {
       const rawText = node.innerText.trim();
-      const dateMatch = rawText.match(/--\s*(\d{1,2}\/\d{1,2}\/\d{2,4})/);
+      const dateMatch = rawText.match(/(?:--|–|—)\s*(\d{1,2}\/\d{1,2}\/\d{2,4})/);
       if (dateMatch) {
         const fullDateStr = dateMatch[1];
         const parts = fullDateStr.split('/');
         const year = parts[2].length === 2 ? '20' + parts[2] : parts[2];
         const formattedDate = `${parts[0].padStart(2, '0')}/${parts[1].padStart(2, '0')}/${year}`;
-        const textContent = rawText.replace(/--\s*\d{1,2}\/\d{1,2}\/\d{2,4}/, '').trim();
+        const textContent = rawText.replace(/(?:--|–|—)\s*\d{1,2}\/\d{1,2}\/\d{2,4}/, '').trim();
 
         const card = document.createElement('div');
         card.className = `reflexao-card ${currentPillar.id}`;
+        card.id = nextUniqueItemId(node.id || slugifyItem(textContent));
         card.innerHTML = `
           <div class="reflexao-card-header">
             <span class="reflexao-card-tag">${currentSectionTitle}</span>
@@ -218,6 +290,53 @@ layout: default
 
   container.innerHTML = '';
   newElements.forEach(el => container.appendChild(el));
+
+  function applyHashFocus() {
+    container.querySelectorAll('.reflexao-focus-bar').forEach(el => el.remove());
+    container.querySelectorAll('.reflexao-focus-hidden').forEach(el => el.classList.remove('reflexao-focus-hidden'));
+    container.querySelectorAll('.reflexao-card-focused').forEach(el => el.classList.remove('reflexao-card-focused'));
+
+    let rawHash = (window.location.hash || '').replace(/^#/, '').trim();
+    if (!rawHash) return;
+    try {
+      rawHash = decodeURIComponent(rawHash);
+    } catch (_) {}
+
+    const target = document.getElementById(rawHash);
+    if (!target) return;
+
+    if (target.classList.contains('reflexao-card')) {
+      container.querySelectorAll('.reflexao-section-title').forEach(el => el.classList.add('reflexao-focus-hidden'));
+      container.querySelectorAll('.reflexao-card').forEach(el => {
+        if (el !== target) el.classList.add('reflexao-focus-hidden');
+      });
+      target.classList.add('reflexao-card-focused');
+
+      const focusBar = document.createElement('div');
+      focusBar.className = 'reflexao-focus-bar';
+      const showAllBtn = document.createElement('button');
+      showAllBtn.type = 'button';
+      showAllBtn.className = 'btn-show-all-reflexoes';
+      showAllBtn.textContent = `Ver todas as reflexões de ${currentPillar.name}`;
+      showAllBtn.addEventListener('click', () => {
+        history.replaceState(null, '', window.location.pathname + window.location.search);
+        applyHashFocus();
+      });
+      focusBar.appendChild(showAllBtn);
+      target.insertAdjacentElement('afterend', focusBar);
+
+      requestAnimationFrame(() => {
+        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    } else if (container.contains(target)) {
+      requestAnimationFrame(() => {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    }
+  }
+
+  applyHashFocus();
+  window.addEventListener('hashchange', applyHashFocus);
 })();
 
 window.copyReflexaoCard = function(btn) {

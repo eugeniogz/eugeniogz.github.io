@@ -157,8 +157,44 @@
   function renderAforismosReader() {
     const rawNodes = Array.from(container.childNodes);
     let currentCategory = 'Geral';
+    let currentCategoryId = '';
     const sections = [];
     let currentItems = [];
+    const usedItemIds = new Set();
+
+    function slugifyItem(text) {
+      const words = String(text || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, ' ')
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean);
+      const selected = [];
+      let len = 0;
+      for (const w of words) {
+        if (selected.length >= 6) break;
+        const nextLen = len + (selected.length ? 1 : 0) + w.length;
+        if (selected.length > 0 && nextLen > 60) break;
+        selected.push(w);
+        len = nextLen;
+      }
+      return selected.join('-');
+    }
+
+    function nextUniqueItemId(baseId) {
+      const id = baseId || 'aforismo';
+      if (!usedItemIds.has(id)) {
+        usedItemIds.add(id);
+        return id;
+      }
+      let n = 2;
+      while (usedItemIds.has(`${id}-${n}`)) n++;
+      const unique = `${id}-${n}`;
+      usedItemIds.add(unique);
+      return unique;
+    }
 
     rawNodes.forEach(node => {
       if (node.nodeType !== 1) return;
@@ -169,23 +205,27 @@
 
       if (tagName === 'h3') {
         if (currentItems.length > 0) {
-          sections.push({ title: currentCategory, items: currentItems });
+          sections.push({ title: currentCategory, id: currentCategoryId, items: currentItems });
           currentItems = [];
         }
         currentCategory = node.innerText.trim();
+        currentCategoryId = node.id || '';
         return;
       }
 
       if (tagName === 'p') {
         const text = node.innerText.trim();
         if (text) {
-          currentItems.push(text);
+          currentItems.push({
+            text,
+            id: nextUniqueItemId(node.id || slugifyItem(text))
+          });
         }
       }
     });
 
     if (currentItems.length > 0) {
-      sections.push({ title: currentCategory, items: currentItems });
+      sections.push({ title: currentCategory, id: currentCategoryId, items: currentItems });
     }
 
     container.innerHTML = `
@@ -212,14 +252,52 @@
           <p class="poetry-aforismos-intro">Pensamentos lapidados sobre o conhecimento, a mente, as virtudes e a natureza.</p>
         </header>
 
+        <style>
+          .aforismo-focus-hidden {
+            display: none !important;
+          }
+          .aforismos-grid.is-focus-mode {
+            grid-template-columns: minmax(0, 620px);
+            justify-content: center;
+          }
+          .aforismo-card-focused {
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.14);
+          }
+          .aforismo-focus-bar {
+            display: flex;
+            justify-content: center;
+            margin: 1.5rem 0 2rem;
+          }
+          .btn-show-all-aforismos {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.65rem 1.25rem;
+            border-radius: 999px;
+            border: 1px solid rgba(128, 128, 128, 0.35);
+            background: transparent;
+            color: inherit;
+            font: inherit;
+            font-size: 0.92rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+          }
+          .btn-show-all-aforismos:hover {
+            background: rgba(128, 128, 128, 0.12);
+            border-color: rgba(128, 128, 128, 0.6);
+            transform: translateY(-1px);
+          }
+        </style>
+
         <div class="aforismos-container" id="aforismos-content">
           ${sections.map(sec => `
             <div class="aforismo-section">
-              <h2 class="aforismo-section-heading"><span>✧</span> ${sec.title}</h2>
+              <h2 class="aforismo-section-heading"${sec.id ? ` id="${sec.id}"` : ''}><span>✧</span> ${sec.title}</h2>
               <div class="aforismos-grid">
                 ${sec.items.map(item => `
-                  <div class="aforismo-card">
-                    <div class="aforismo-card-text">${item}</div>
+                  <div class="aforismo-card" id="${item.id}">
+                    <div class="aforismo-card-text">${item.text}</div>
                     <div class="aforismo-card-footer">
                       <span class="aforismo-tag-small">${sec.title.split(' ')[1] || 'Pensamento'}</span>
                       <button class="btn-copy-aforismo" onclick="window.copyAforismo(this)" title="Copiar aforismo em Markdown">
@@ -250,6 +328,61 @@
     `;
 
     setupCommonPoetryInteractions();
+
+    function applyAforismosHashFocus() {
+      container.querySelectorAll('.aforismo-focus-bar').forEach(el => el.remove());
+      container.querySelectorAll('.aforismo-focus-hidden').forEach(el => el.classList.remove('aforismo-focus-hidden'));
+      container.querySelectorAll('.aforismo-card-focused').forEach(el => el.classList.remove('aforismo-card-focused'));
+      container.querySelectorAll('.aforismos-grid.is-focus-mode').forEach(el => el.classList.remove('is-focus-mode'));
+
+      let rawHash = (window.location.hash || '').replace(/^#/, '').trim();
+      if (!rawHash) return;
+      try {
+        rawHash = decodeURIComponent(rawHash);
+      } catch (_) {}
+
+      const target = document.getElementById(rawHash);
+      if (!target) return;
+
+      if (target.classList.contains('aforismo-card')) {
+        const parentSection = target.closest('.aforismo-section');
+        const parentGrid = target.closest('.aforismos-grid');
+        container.querySelectorAll('.aforismo-section').forEach(sec => {
+          if (sec !== parentSection) sec.classList.add('aforismo-focus-hidden');
+        });
+        container.querySelectorAll('.aforismo-card').forEach(card => {
+          if (card !== target) card.classList.add('aforismo-focus-hidden');
+        });
+        if (parentGrid) parentGrid.classList.add('is-focus-mode');
+        target.classList.add('aforismo-card-focused');
+
+        const focusBar = document.createElement('div');
+        focusBar.className = 'aforismo-focus-bar';
+        const showAllBtn = document.createElement('button');
+        showAllBtn.type = 'button';
+        showAllBtn.className = 'btn-show-all-aforismos';
+        showAllBtn.textContent = 'Ver todos os aforismos';
+        showAllBtn.addEventListener('click', () => {
+          history.replaceState(null, '', window.location.pathname + window.location.search);
+          applyAforismosHashFocus();
+        });
+        focusBar.appendChild(showAllBtn);
+        if (parentSection) {
+          parentSection.insertAdjacentElement('afterend', focusBar);
+        }
+
+        requestAnimationFrame(() => {
+          target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+      } else if (container.contains(target)) {
+        requestAnimationFrame(() => {
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      }
+    }
+
+    applyAforismosHashFocus();
+    window.addEventListener('hashchange', applyAforismosHashFocus);
   }
 
   function renderPoemReader() {
