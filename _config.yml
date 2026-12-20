@@ -57,6 +57,11 @@ email: "eugenio@wingene.com.br"
 
 defaults:
   - scope:
+      path: ""
+      type: "posts"
+    values:
+      permalink: /:year/:month/:day/:title:output_ext
+  - scope:
       path: "reflexoes"
     values:
       layout: "reflections"
