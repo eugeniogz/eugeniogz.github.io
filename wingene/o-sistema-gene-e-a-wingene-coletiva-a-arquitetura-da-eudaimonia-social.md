@@ -150,6 +150,6 @@ A verdadeira vitória do ser humano é saber que cada virtude tecida no silênci
 ---
 
 <div style="display: flex; justify-content: space-between;">
-  <a href="./a-wingene-na-familia-o-giz-invisivel-do-exemplo.html">&lt;&lt; A Wingene na Familia: O Giz Invisivel do Exemplo</a>
+  <a href="./protocolo-dia-decisoes-que-integram-o-automatismo.html">&lt;&lt; Protocolo DIA: Como colocar o piloto automático a serviço da consciência e dos valores em 4 decisões diárias</a>
   <a href="./wingene-frutos-perdidos-e-galhos-tortos.html">Wingene: Frutos perdidos e galhos tortos &gt;&gt;</a>
 </div>

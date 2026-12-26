@@ -160,7 +160,6 @@ no_index: true
     </div>
   </div>
 </div>
-
 <div style="clear: both;"></div>
 
 ---

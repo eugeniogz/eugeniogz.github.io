@@ -45,3 +45,11 @@ Leia o ensaio completo: "[Wingene: Felicidade agora, futuro ancestral](https://b
 **Notas**
 
 ¹ DAMÁSIO, António. *O Erro de Descartes: emoção, razão e o cérebro humano*. São Paulo: Companhia das Letras, 2012.
+<div style="clear: both;"></div>
+
+---
+
+<div style="display: flex; justify-content: space-between;">
+  <a href="./sobre-o-autor.html">&lt;&lt; Sobre o autor</a>
+  <span></span>
+</div>

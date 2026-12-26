@@ -13,6 +13,7 @@ const NOME_INDEX = "index.md";
 const REGEX_ORDENACAO = /Ordenação:\s*(\d+([.,]\d+)?)/i;
 const REGEX_SPLIT_COMENTARIO = /^([^:]+):\s*(.*)$/;
 const CLEAR_DIV_REGEX = /(\s*<div style="clear: both;"><\/div>\s*)+$/;
+const NAV_FOOTER_REGEX = /\n*(?:<div style="clear: both;"><\/div>\s*)?\n*---\s*\n+<div style="display: flex; justify-content: space-between;">[\s\S]*?<\/div>\s*$/i;
 
 // VARIÁVEL GLOBAL PARA RASTREAR A PASTA RAIZ DE DESTINO
 let ROOT_DESTINATION_FOLDER_ID = null;
@@ -385,6 +386,7 @@ const sortDocs = (a, b) => {
 function getMetadataFromMd(arquivoMdDestino) {
     let tempoLeitura = 1;
     let semanticOrderScore = 0.0;
+    let hasSemanticOrder = false;
     let noIndex = false;
     let hasNavigationFooter = true;
     let title = null;
@@ -406,10 +408,12 @@ function getMetadataFromMd(arquivoMdDestino) {
             }
             
             // Regex para extrair semantic_order
-            const scoreMatch = yamlBlock.match(/semantic_order:\s*(\d+([.,]\d+)?)/i);
+            const scoreMatch = yamlBlock.match(/semantic_order:\s*(-?\d+(?:[.,]\d+)?)/i);
             if (scoreMatch) {
+                hasSemanticOrder = true;
                 const scoreStr = scoreMatch[1].replace(',', '.');
-                semanticOrderScore = parseFloat(scoreStr) || 0.0;
+                const parsedScore = parseFloat(scoreStr);
+                semanticOrderScore = isNaN(parsedScore) ? 0.0 : parsedScore;
             }
 
             // Regex para extrair no_index
@@ -451,7 +455,7 @@ function getMetadataFromMd(arquivoMdDestino) {
         Logger.log(`[ERRO METADATA MD] Falha ao ler metadados do MD ${arquivoMdDestino.getName()}: ${e.toString()}`);
     }
 
-    return { semanticOrderScore: semanticOrderScore, tempoLeitura: tempoLeitura, noIndex: noIndex, hasNavigationFooter: hasNavigationFooter, title: title, tags: tags || [], desc: desc };
+    return { semanticOrderScore: semanticOrderScore, hasSemanticOrder: hasSemanticOrder, tempoLeitura: tempoLeitura, noIndex: noIndex, hasNavigationFooter: hasNavigationFooter, title: title, tags: tags || [], desc: desc };
 }
 
 /**
@@ -654,8 +658,54 @@ function converterPastaParaMarkdown(pastaFonte, pastaDestino) {
         }
     }
 
-    // 1.5. SINCRONIZAR ASSETS (Imagens e Vídeos) - com mapa em memória
-    sincronizarAssets(pastaFonte, pastaDestino, arquivosDestinoMap);
+    // 1.5. SINCRONIZAR ASSETS (Imagens, Vídeos e arquivos .md de origem) - com mapa em memória
+    const arquivosMdFonte = sincronizarAssets(pastaFonte, pastaDestino, arquivosDestinoMap);
+
+    // 1.6. INCLUI ARQUIVOS .MD DE ORIGEM COM semantic_order NA ORDENAÇÃO E NAVEGAÇÃO
+    for (let mIdx = 0; mIdx < arquivosMdFonte.length; mIdx++) {
+        const mdItem = arquivosMdFonte[mIdx];
+        if (!mdItem.arquivoDestino) continue;
+        if (mdItem.nomeArquivo.toLowerCase() === NOME_INDEX) continue;
+        if (arquivosParaProcessar.some(d => d.markdownName === mdItem.nomeArquivo)) continue;
+
+        const metaMd = getMetadataFromMd(mdItem.arquivoDestino);
+        if (!metaMd.hasSemanticOrder) continue;
+
+        const nomeSlugMd = mdItem.nomeArquivo.replace(/\.md$/i, '');
+        const nomeSemDataMd = metaMd.title || nomeSlugMd.replace(/^\d{4}-\d{2}-\d{2}-/, '');
+
+        arquivosParaProcessar.push({
+            original: mdItem.nomeArquivo,
+            slug: nomeSlugMd,
+            markdownName: mdItem.nomeArquivo,
+            content: null,
+            semanticOrder: metaMd.semanticOrderScore,
+            time: metaMd.tempoLeitura,
+            tags: metaMd.tags || [],
+            desc: metaMd.desc,
+            deveConverter: mdItem.atualizado || converterTodos,
+            arquivoMdDestino: mdItem.arquivoDestino,
+            nomeSemData: nomeSemDataMd,
+            docFile: mdItem.arquivoFonte,
+            noIndex: metaMd.noIndex,
+            hasNavigationFooter: metaMd.hasNavigationFooter,
+            wasChanged: mdItem.atualizado,
+            isSourceMd: true
+        });
+
+        if (!metaMd.noIndex && metaMd.hasNavigationFooter) {
+            arquivosIndexados.push({
+                original: mdItem.nomeArquivo,
+                title: nomeSemDataMd || mdItem.nomeArquivo,
+                nomeSemData: nomeSemDataMd || mdItem.nomeArquivo,
+                slug: nomeSlugMd,
+                link: `./${nomeSlugMd}.html`,
+                time: metaMd.tempoLeitura,
+                semanticOrder: metaMd.semanticOrderScore,
+                desc: metaMd.desc
+            });
+        }
+    }
 
     // 2. ORDENAÇÃO
     // Ordena listas com a função sortDocs harmonizada
@@ -670,29 +720,34 @@ function converterPastaParaMarkdown(pastaFonte, pastaDestino) {
       for (let i = 0; i < arquivosParaProcessar.length; i++) {
           const docInfo = arquivosParaProcessar[i];
 
-          // Se 'deveConverter' é true (novo/atualizado) OU se o rodapé está sendo forçado a ser reescrito
-          if (docInfo.deveConverter || force) {
-              
-              // Determina Anterior e Próximo com a lista JÁ ORDENADA, ignorando páginas sem rodapé de navegação
-              let anterior = null;
-              if (!isPostsFolder) {
-                  for (let j = i - 1; j >= 0; j--) {
-                      if (arquivosParaProcessar[j].hasNavigationFooter !== false) {
-                          anterior = arquivosParaProcessar[j];
-                          break;
-                      }
+          // Determina Anterior e Próximo com a lista JÁ ORDENADA, ignorando páginas sem rodapé de navegação
+          let anterior = null;
+          if (!isPostsFolder) {
+              for (let j = i - 1; j >= 0; j--) {
+                  if (arquivosParaProcessar[j].hasNavigationFooter !== false) {
+                      anterior = arquivosParaProcessar[j];
+                      break;
                   }
               }
-              let proximo = null;
-              if (!isPostsFolder) {
-                  for (let j = i + 1; j < arquivosParaProcessar.length; j++) {
-                      if (arquivosParaProcessar[j].hasNavigationFooter !== false) {
-                          proximo = arquivosParaProcessar[j];
-                          break;
-                      }
+          }
+          let proximo = null;
+          if (!isPostsFolder) {
+              for (let j = i + 1; j < arquivosParaProcessar.length; j++) {
+                  if (arquivosParaProcessar[j].hasNavigationFooter !== false) {
+                      proximo = arquivosParaProcessar[j];
+                      break;
                   }
               }
+          }
 
+          // Atualiza se for novo/atualizado, se forçado, ou se for um .md origem com semantic_order (ou seu vizinho anterior/posterior)
+          const envolveMdFonte = Boolean(
+              docInfo.isSourceMd ||
+              (anterior && anterior.isSourceMd) ||
+              (proximo && proximo.isSourceMd)
+          );
+
+          if (docInfo.deveConverter || force || envolveMdFonte) {
               // Só reescreve se o conteúdo (corpo OU navegação) for diferente
               const wasChanged = salvarArquivoMarkdownComNavegacao(docInfo, anterior, proximo, pastaDestino, arquivosDestinoMap);
               if (wasChanged) {
@@ -825,6 +880,7 @@ function converterPastaParaMarkdown(pastaFonte, pastaDestino) {
  * Sincroniza arquivos estáticos (JPG, PNG, Vídeos) da fonte para o destino.
  */
 function sincronizarAssets(pastaFonte, pastaDestino, arquivosDestinoMap = null) {
+    const arquivosMdSincronizados = [];
     const arquivos = pastaFonte.getFiles();
     while (arquivos.hasNext()) {
         const arquivo = arquivos.next();
@@ -836,9 +892,12 @@ function sincronizarAssets(pastaFonte, pastaDestino, arquivosDestinoMap = null) 
             continue;
         }
 
+        const isMd = nomeArquivo.toLowerCase().endsWith('.md');
+
         // Verifica se é para copiar diretamente
-        if (mime === MimeType.JAVASCRIPT || mime === MimeType.HTML || mime === MimeType.JPEG || mime === MimeType.PNG || mime === MimeType.PDF || mime.startsWith('video/') || mime === MimeType.GIF || mime === MimeType.SVG || mime === 'application/x-tex' || nomeArquivo.toLowerCase().endsWith('.tex')  || nomeArquivo.toLowerCase().endsWith('.md')) {
+        if (mime === MimeType.JAVASCRIPT || mime === MimeType.HTML || mime === MimeType.JPEG || mime === MimeType.PNG || mime === MimeType.PDF || mime.startsWith('video/') || mime === MimeType.GIF || mime === MimeType.SVG || mime === 'application/x-tex' || nomeArquivo.toLowerCase().endsWith('.tex')  || isMd) {
             let arquivoDestino = null;
+            let foiAtualizado = false;
             if (arquivosDestinoMap) {
                 const list = arquivosDestinoMap.get(nomeArquivo);
                 if (list && list.length > 0) {
@@ -861,13 +920,14 @@ function sincronizarAssets(pastaFonte, pastaDestino, arquivosDestinoMap = null) 
                         let blob = arquivo.getBlob();
                         
                         // Previne erro "Invalid MIME type" na API para arquivos .tex e .md customizados
-                        if (mime === 'application/x-tex' || nomeArquivo.toLowerCase().endsWith('.tex') || nomeArquivo.toLowerCase().endsWith('.md')) {
+                        if (mime === 'application/x-tex' || nomeArquivo.toLowerCase().endsWith('.tex') || isMd) {
                             blob.setContentType('text/plain');
                         }
                         
                         Drive.Files.update({
                             title: nomeArquivo
                         }, arquivoDestino.getId(), blob);
+                        foiAtualizado = true;
                     } catch (e) {
                         Logger.log(`[ERRO] Falha ao atualizar asset via Drive API: ${e.toString()}. Verifique se o Serviço Avançado 'Drive' está ativado.`);
                     }
@@ -875,6 +935,8 @@ function sincronizarAssets(pastaFonte, pastaDestino, arquivosDestinoMap = null) 
             } else {
                 Logger.log(`[ASSET NOVO] ${nomeArquivo} em ${pastaDestino.getName()}`);
                 const copia = arquivo.makeCopy(nomeArquivo, pastaDestino);
+                arquivoDestino = copia;
+                foiAtualizado = true;
                 if (arquivosDestinoMap) {
                     if (!arquivosDestinoMap.has(nomeArquivo)) {
                         arquivosDestinoMap.set(nomeArquivo, []);
@@ -882,8 +944,18 @@ function sincronizarAssets(pastaFonte, pastaDestino, arquivosDestinoMap = null) 
                     arquivosDestinoMap.get(nomeArquivo).push(copia);
                 }
             }
+
+            if (isMd && arquivoDestino) {
+                arquivosMdSincronizados.push({
+                    arquivoFonte: arquivo,
+                    arquivoDestino: arquivoDestino,
+                    nomeArquivo: nomeArquivo,
+                    atualizado: foiAtualizado
+                });
+            }
         }
     }
+    return arquivosMdSincronizados;
 }
 
 /**
@@ -1008,9 +1080,9 @@ function salvarArquivoMarkdownComNavegacao(docInfo, anterior, proximo, pastaDest
              Logger.log(`[ERRO CRÍTICO] Falha ao processar "${docInfo.original}". Content=null e arquivo MD não encontrado.`);
              return false;
         }
-        // Lê o conteúdo do arquivo MD existente (exclui o rodapé antigo, se houver)
+        // Lê o conteúdo do arquivo MD existente (exclui apenas o rodapé de navegação antigo, se houver)
         existingContent = docInfo.arquivoMdDestino.getBlob().getDataAsString();
-        bodyContent = existingContent.replace(/\n\n---\n\n[\s\S]*$/, '').trim();
+        bodyContent = existingContent.replace(NAV_FOOTER_REGEX, '').trim();
 
     } else {
         // Usa o conteúdo fresco do Doc convertido

@@ -113,12 +113,3 @@ Wingene finds fulfillment across multiple layers: in the individual’s evolutio
 ³ KRENAK, Ailton. *Ancestral Future.* Translated by Jamille Pinheiro Dias.
 
 ⁴ ROVELLI, Carlo. *White Holes: Inside the Horizon.* Translated by Simon Carnell. Riverhead Books, 2024.
-
-<div style="clear: both;"></div>
-
----
-
-<div style="display: flex; justify-content: space-between;">
-  <a href="./the-vida-method.html">&lt;&lt; The VIDA Method</a>
-  <a href="./">Wingene Index &gt;&gt;</a>
-</div>

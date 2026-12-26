@@ -23,7 +23,7 @@ O ritual cotidiano do café como uma pausa sensorial onde o calor, o aroma e o s
 ### 📄 [Crítica generosa](./2026-08-10-critica-generosa.html) <span class="word-count">[1 min]</span>
 No silêncio do diálogo reservado, a crítica abdica da vaidade para se converter em um generoso caminho de respeito e crescimento mútuo.
 ### 📄 [Maritacas](./2026-08-14-maritacas.html) <span class="word-count">[1 min]</span>
-A algazarra verde das maritacas que resiste ao ruído urbano e convida a mente a saborear a beleza discreta do instante.
+A sinfonia indômita das maritacas que, entre o ruído urbano e a folhagem densa, resguarda a persistência vibrante do verde na alma.
 ### 📄 [Sentir o pensar](./2026-08-15-sentir-o-pensar.html) <span class="word-count">[1 min]</span>
 A contemplação sutil de uma tarde de inverno que desperta a metaconsciência, unindo a sensação do cotidiano ao fluxo íntimo do pensamento.
 ### 📄 [Ruído](./2026-08-21-ruido.html) <span class="word-count">[1 min]</span>
@@ -60,3 +60,11 @@ Entre o canto do bem-te-vi, o grito súbito e os galhos tortos do ipê-amarelo q
 Entre o ipê e o concreto inacabado, o repouso vigilante da atenção plena.
 ### 📄 [Tempo precioso](./2026-11-26-tempo-precioso.html) <span class="word-count">[1 min]</span>
 Sob chuva e trânsito travado, a conversa atenta transforma o trajeto em Kairós e faz tocar o infinito.
+### 📄 [O giz que se quebra](./2026-11-28-o-giz-que-se-quebra.html) <span class="word-count">[1 min]</span>
+Os traços pregressos do giz invisível absorvem uma imperfeição isolada, mas a falha reiterada quebra o próprio giz das futuras lições.
+### 📄 [Em busca de novos ventos](./2026-11-29-em-busca-de-novos-ventos.html) <span class="word-count">[1 min]</span>
+A ansiedade e a preocupação com o cumprimento de um plano e a força para persistir em novas rotas.
+### 📄 [Nuvens carregadas](./2026-12-06-nuvens-carregadas.html) <span class="word-count">[1 min]</span>
+Diante da tempestade anunciada pela incerteza, a vida está acima da intempérie, voando sobre as nuvens da esperança.
+### 📄 [Tempo presente](./2026-12-17-tempo-presente.html) <span class="word-count">[1 min]</span>
+Habitar o agora com atenção desperta, longe do piloto automático.
