@@ -7,6 +7,7 @@ const CAMINHO_PASTA_DESTINO = "Pessoal/Meus.Sites/eugeniogz.github.io";
 const MIME_GOOGLE_DOCS = MimeType.GOOGLE_DOCS;
 const MIME_MARKDOWN = MimeType.PLAIN_TEXT;
 const NOME_INDEX = "index.md";
+const ARQUIVOS_MD_PROTEGIDOS = new Set([NOME_INDEX.toLowerCase(), "agents.md"]);
 
 // REGEX PARA EXTRAÇÃO DE METADADOS DO CORPO DO DOC
 // Captura "Ordenação:" seguida de um número, aceitando '.' ou ',' como separador decimal
@@ -1911,7 +1912,7 @@ function limparArquivosExcluidos(pastaDestino, pastaFonte) {
         const arquivoMd = arquivosDestino.next();
         const nomeArquivoMd = arquivoMd.getName();
 
-        if (nomeArquivoMd.toLowerCase().endsWith('.md') && nomeArquivoMd !== NOME_INDEX) {    
+        if (nomeArquivoMd.toLowerCase().endsWith('.md') && !ARQUIVOS_MD_PROTEGIDOS.has(nomeArquivoMd.toLowerCase())) {
             if (!slugsFonteValidos.has(nomeArquivoMd) || /.*\([0-9]+\).md/.test(nomeArquivoMd)) {
                 Logger.log(`[LIMPEZA] Arquivo .md "${nomeArquivoMd}" (em ${pastaDestino.getName()}) movido para lixeira.`);
                 arquivoMd.setTrashed(true);
