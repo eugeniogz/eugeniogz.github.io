@@ -22,7 +22,7 @@ A fusão entre o pensar e o sentir na conquista da metaconsciência, estado de p
 A arte de tecer a própria existência como uma obra única, moldada pelo tempo, pelo afeto e pelo amadurecimento da razão diante das ilusões do mundo.
 ### 📄 [A Wingene na Familia: O Giz Invisivel do Exemplo](./a-wingene-na-familia-o-giz-invisivel-do-exemplo.html) <span class="word-count">[3 min]</span>
 Na geometria silenciosa do lar, o exemplo cotidiano atua como um giz invisível que desenha a bússola moral da família.
-### 📄 [Protocolo DIA: Como colocar o piloto automático a serviço da consciência e dos valores em 4 decisões diárias](./protocolo-dia-decisoes-que-integram-o-automatismo.html) <span class="word-count">[14 min]</span>
+### 📄 [Protocolo DIA — O Método DOAR de Autorregulação](./protocolo-dia-decisoes-que-integram-o-automatismo.html) <span class="word-count">[14 min]</span>
 A engenharia cotidiana do Protocolo DIA: quatro decisões que integram o automatismo cerebral à lucidez, aos valores e ao florescimento do Método VIDA.
 ### 📄 [O Sistema GENE: A Arquitetura da Eudaimonia Social](./o-sistema-gene-e-a-wingene-coletiva-a-arquitetura-da-eudaimonia-social.html) <span class="word-count">[10 min]</span>
 A arquitetura coletiva do Sistema GENE como solo fértil para que o florescimento humano e a harmonia social germinem em sua plenitude.

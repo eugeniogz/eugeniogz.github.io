@@ -197,6 +197,6 @@ Na síntese da Wingene, integrar o automatismo não significa endurecer a mente 
 ---
 
 <div style="display: flex; justify-content: space-between;">
- <a href="./a-wingene-na-familia-o-giz-invisivel-do-exemplo.html">&lt;&lt; A Wingene na Família: O Giz Invisível do Exemplo</a>
- <a href="./o-sistema-gene-e-a-wingene-coletiva-a-arquitetura-da-eudaimonia-social.html">O Sistema GENE: A Arquitetura da Eudaimonia Social &gt;&gt;</a>
+  <a href="./a-wingene-na-familia-o-giz-invisivel-do-exemplo.html">&lt;&lt; A Wingene na Familia: O Giz Invisivel do Exemplo</a>
+  <a href="./o-sistema-gene-e-a-wingene-coletiva-a-arquitetura-da-eudaimonia-social.html">O Sistema GENE: A Arquitetura da Eudaimonia Social &gt;&gt;</a>
 </div>

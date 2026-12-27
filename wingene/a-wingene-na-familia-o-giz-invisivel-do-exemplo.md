@@ -48,5 +48,5 @@ Isso é a eternidade acessível ao homem comum. Não precisamos de monumentos. B
 
 <div style="display: flex; justify-content: space-between;">
   <a href="./tecendo-a-vida-criando-no-intimo-uma-obra-pessoal.html">&lt;&lt; Tecendo a vida: criando no íntimo uma obra pessoal</a>
-  <a href="./protocolo-dia-decisoes-que-integram-o-automatismo.html">Protocolo DIA: Como colocar o piloto automático a serviço da consciência e dos valores em 4 decisões diárias &gt;&gt;</a>
+  <a href="./protocolo-dia-decisoes-que-integram-o-automatismo.html">Protocolo DIA — O Método DOAR de Autorregulação &gt;&gt;</a>
 </div>
