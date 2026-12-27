@@ -1,14 +1,14 @@
 ---
 layout: wingene
-title: "A Wingene na Familia: O Giz Invisivel do Exemplo"
+title: "A Wingene na Família: O Giz Invisível do Exemplo"
 reading_time: 3
 semantic_order: 120
+description: "Na geometria silenciosa do lar, o exemplo cotidiano atua como um giz invisível que desenha a bússola moral da família."
 tags:
   - Wingene
   - Família
   - Valores
   - Afeto
-description: "Na geometria silenciosa do lar, o exemplo cotidiano atua como um giz invisível que desenha a bússola moral da família."
 --- 
 
 

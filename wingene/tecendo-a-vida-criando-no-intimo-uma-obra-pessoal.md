@@ -76,5 +76,5 @@ Esse compasso, essa dança, tem um nome: [*Wingene*](/wingene/wingene-felicidade
 
 <div style="display: flex; justify-content: space-between;">
   <a href="./metaconsciencia-pensar-o-sentir-sentir-o-pensar.html">&lt;&lt; Metaconsciência: pensar o sentir, sentir o pensar</a>
-  <a href="./a-wingene-na-familia-o-giz-invisivel-do-exemplo.html">A Wingene na Familia: O Giz Invisivel do Exemplo &gt;&gt;</a>
+  <a href="./a-wingene-na-familia-o-giz-invisivel-do-exemplo.html">A Wingene na Família: O Giz Invisível do Exemplo &gt;&gt;</a>
 </div>

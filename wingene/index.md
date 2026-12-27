@@ -20,7 +20,7 @@ A atenção que habita o instante presente, forja o caráter pelo método VIDA e
 A fusão entre o pensar e o sentir na conquista da metaconsciência, estado de pura presença onde floresce a serena euforia.
 ### 📄 [Tecendo a vida: criando no íntimo uma obra pessoal](./tecendo-a-vida-criando-no-intimo-uma-obra-pessoal.html) <span class="word-count">[7 min]</span>
 A arte de tecer a própria existência como uma obra única, moldada pelo tempo, pelo afeto e pelo amadurecimento da razão diante das ilusões do mundo.
-### 📄 [A Wingene na Familia: O Giz Invisivel do Exemplo](./a-wingene-na-familia-o-giz-invisivel-do-exemplo.html) <span class="word-count">[3 min]</span>
+### 📄 [A Wingene na Família: O Giz Invisível do Exemplo](./a-wingene-na-familia-o-giz-invisivel-do-exemplo.html) <span class="word-count">[3 min]</span>
 Na geometria silenciosa do lar, o exemplo cotidiano atua como um giz invisível que desenha a bússola moral da família.
 ### 📄 [Protocolo DIA — O Método DOAR de Autorregulação](./protocolo-dia-decisoes-que-integram-o-automatismo.html) <span class="word-count">[14 min]</span>
 A engenharia cotidiana do Protocolo DIA: quatro decisões que integram o automatismo cerebral à lucidez, aos valores e ao florescimento do Método VIDA.
