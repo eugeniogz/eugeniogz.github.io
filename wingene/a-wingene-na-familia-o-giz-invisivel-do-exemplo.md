@@ -21,7 +21,7 @@ Antes de qualquer praça, escola ou lei, existe a mesa de casa. Ali, a virtude �
 
 Não são discursos, nem regras na parede. O exemplo é como um giz invisível: o gesto repetido na rotina, o tom de voz no cansaço, a forma de errar e, sobretudo, a forma de pedir perdão. Esse giz não risca quadros-negros; ele risca o coração de quem observa cada atitude dos genitores ou ancestrais que convivem com a criança. Os pequenos absorvem cada traço que deixamos quando pensamos que ninguém está olhando. O exemplo se torna hábito antes de virar memória, desenhando caracteres na pequena lousa, atenta a cada atitude dos adultos.
 
-Mas não é somente o giz que cria imagens inesquecíveis. O pequeno giz de cera infantil marca também de forma surpreendente o coração dos adultos. Desenhos de quem não sabe colorir com destreza, de um bebê, podem carregar a sabedoria de um ancião. Cada técnica acrescenta desenhos novos e coloridos a um quadro invisível; a imagem didática do giz se estende do branco na lousa aos pincéis, cada criação compõe o quadro invisível da moral familiar.
+Mas não é somente o giz ancestral que cria imagens inesquecíveis. O pequeno giz de cera infantil marca também de forma surpreendente o coração dos adultos. Desenhos de quem não sabe colorir com destreza, de um bebê, podem carregar a sabedoria de um ancião. Cada técnica acrescenta desenhos novos e coloridos a um quadro invisível; a imagem didática do giz se estende do branco na lousa aos pincéis, cada criação compõe o quadro invisível da moral familiar.
 
 ## O Contágio que Ninguém Planejou
 
