@@ -43,7 +43,7 @@ Interromper reações no piloto automático exige compreender a diferença de ri
 No cérebro, essa diferença aparece em duas frentes complementares:
 
 1. **Circuitos de hábito nos gânglios da base:** regiões profundas do cérebro associam sinais do ambiente, ações repetidas e recompensas. Com a repetição, o hábito passa a rodar sozinho, em paralelo a outras tarefas, mesmo quando nossa intenção consciente já mudou.
-2. **A vantagem de velocidade da emoção:** diante de um estresse súbito, a **amígdala** — nossa central de alerta — dispara sinais de ameaça frações de segundo (cerca de 200 milissegundos) antes de o **córtex pré-frontal**, ligado ao discernimento, conseguir avaliar a cena. O corpo reage sem refletir.
+2. **A vantagem de velocidade da emoção:** diante de um estresse súbito, a **amígdala** — nossa central de alerta — dispara sinais de ameaça frações de segundo antes de o **córtex pré-frontal**, ligado ao discernimento, conseguir avaliar a cena. O corpo reage sem refletir.
 
 Quando uma reação já está em curso, tentar simplesmente **suprimir** a emoção ou lutar contra o pensamento costuma produzir o efeito oposto ao desejado. A supressão apenas contém a expressão externa, sem mudar o significado do que estamos vivendo. Enquanto isso, o alarme emocional permanece aceso e o cérebro gasta energia contínua para segurar o corpo — um padrão associado a maior tensão física, prejuízo de memória, maior desgaste cardiovascular e maior vulnerabilidade à ansiedade e ao esgotamento.
 
@@ -158,7 +158,7 @@ Para visualizar como uma imperfeição reativa deixa de comandar o piloto autom�
 
 ## Plano de acompanhamento: Consolidação Progressiva em 2 a 4 Semanas
 
-Programas de treinamento indicam o marco de **2 a 4 semanas** para que o novo padrão comece a fluir de forma mais natural: a repetição diária do método DOAR fortalece os circuitos cerebrais ligados ao autocontrole, reduzindo o esforço consciente para lidar com o estresse e tornando a lucidez um hábito mais espontâneo.
+Programas de treinamento indicam o marco de **2 a 4 semanas** para os primeiros sinais de que o novo padrão começa a fluir com menos esforço: a repetição diária do método DOAR fortalece os circuitos cerebrais ligados ao autocontrole e torna a lucidez mais espontânea. Como a consolidação profunda de um hábito costuma levar mais tempo — em média cerca de dois meses, variando conforme a complexidade —, essas quatro semanas funcionam como ciclo de arranque, seguido pela manutenção contínua.
 
 | Período | Foco Principal do Método DOAR | Indicador Observável no Cotidiano | Critério de Ajuste | Pergunta-Chave de Calibração Semanal |
 | :---- | :---- | :---- | :---- | :---- |
@@ -183,9 +183,11 @@ Na síntese da Wingene, instruir o automatismo não significa endurecer a mente 
 
 ## Referências e fundamentos
 
-- **Bellini-Leite, S. C. (2022).** *Dual Process Theory: Embodied and Predictive; Symbolic and Classical.* Síntese teórica sobre processamento Tipo 1 (preditivo incorporado) e Tipo 2 (simbólico e dependente de memória de trabalho). 
-- **CBT Los Angeles (2025).** Guia clínico de *Cognitive Reappraisal* fundamentado na teoria de avaliação cognitiva (*cognitive appraisal*) de Richard Lazarus. 
-- **Neurosity (2026).** Síntese em neurociência da regulação emocional (vantagem temporal da amígdala, modelo de James Gross, estudos de fMRI de Kevin Ochsner sobre dlPFC/vlPFC/ACC, reenquadramento fisiológico de Jeremy Jamieson e mentalidade de estresse de Alia Crum). 
+- **Bellini-Leite, S. C. (2022).** *Dual Process Theory: Embodied and Predictive; Symbolic and Classical.* Síntese teórica sobre processamento Tipo 1 (preditivo incorporado) e Tipo 2 (simbólico e dependente de memória de trabalho).
+- **Gross, J. J. (2015).** *Emotion Regulation: Current Status and Future Prospects.* *Psychological Inquiry*, 26(1), 1–26. Modelo de processo de regulação emocional, contrastando supressão expressiva e reavaliação cognitiva.
+- **Lally, P., van Jaarsveld, C. H. M., Potts, H. W. W., & Wardle, J. (2010).** *How are habits formed: Modelling habit formation in the real world.* *European Journal of Social Psychology*, 40(6), 998–1009. Estudo longitudinal sobre a curva de automaticidade, o tempo médio de consolidação de hábitos e a resiliência a falhas isoladas.
+- **Lazarus, R. S. (1991).** *Emotion and Adaptation.* Oxford University Press. Fundamento clássico da teoria da avaliação cognitiva (*cognitive appraisal*) e do enfrentamento ao estresse.
+- **Ochsner, K. N., Silvers, J. A., & Buhle, J. T. (2012).** *Functional imaging studies of emotion regulation: a synthetic review and evolving model of the cognitive control of emotion.* *Annals of the New York Academy of Sciences*, 1251(1), E1–E24. Revisão de neuroimagem sobre a participação do córtex pré-frontal na modulação da amígdala durante a reavaliação cognitiva. 
 - **Seger, C. A., & Spiering, B. J. (2011).** *A Critical Review of Habit Learning and the Basal Ganglia.* Revisão sobre circuitos corticoestriatais e automaticidade nos gânglios da base. 
 - **Stojanovic, M., Grund, A., & Fries, S. (2022).** Estudos longitudinais sobre estabilidade do contexto, *habit pausing*, automaticidade e cumprimento de metas (*goal attainment*). 
 - **Webb, T. L., Miles, E., & Sheeran, P. (2012).** Meta-análise comparativa da eficácia de estratégias de regulação emocional (supressão, aceitação, distração e reavaliação/tomada de perspectiva). 
