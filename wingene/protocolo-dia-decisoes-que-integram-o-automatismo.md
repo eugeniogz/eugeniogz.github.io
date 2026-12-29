@@ -1,6 +1,6 @@
 ---
 layout: default
-title: "DIA: O Método DOAR de Autorregulação"
+title: "DIA: O Método DOAR — Transformar ações automáticas em atitudes saudáveis"
 reading_time: 14 
 semantic_order: 95
 description: "A prática cotidiana do DIA: quatro decisões que instruem o automatismo cerebral, alinhando-o à lucidez, aos valores e ao florescimento do Método VIDA."
@@ -16,10 +16,10 @@ tags:
 
 Grande parte das nossas imperfeições não refletem nossos valores; surgem do "piloto automático" — esses instantes em que agimos antes que a consciência desperte. De acordo com a neurociência e a psicologia comportamental, esse fenômeno não é um defeito moral, mas uma estratégia de economia do cérebro: para poupar atenção e esforço mental, o sistema nervoso entrega rotinas repetidas a circuitos rápidos e dispara alarmes emocionais antes mesmo que a razão possa atuar.
 
-Apoiado nos estudos recentes, criamos o **DIA — Decisões que Instruem o Automatismo**. Essas decisões consistem em quatro passos diários que compõem o Método DOAR de Autorregulação, organizado em torno do acróstico **DOAR** (**D**efinir, **O**bservar, **A**valiar, **R**egistrar). Em vez de travar uma guerra perdida contra a automaticidade cerebral — o que seria biologicamente inviável —, o DIA propõe **reprogramar o piloto automático mental e regular o estresse integrando o acróstico DOAR à rotina diária**: colocando escolhas conscientes em diálogo com os nossos automatismos.
+Apoiado nos estudos recentes, criamos o **DIA — Decisões que Instruem o Automatismo**. Essas decisões consistem em quatro passos diários que compõem o Método **DOAR** (**D**efinir, **O**bservar, **A**valiar, **R**egistrar). Mais que uma sigla, **doar** resume o gesto: dedicar uma pequena parte do dia ao cultivo de automatismos saudáveis — em benefício de si mesmo e de quem está por perto. Em vez de travar uma guerra perdida contra a automaticidade cerebral — o que seria biologicamente inviável —, o DIA propõe **reprogramar o piloto automático mental e regular o estresse integrando o acróstico DOAR à rotina diária**: colocando escolhas conscientes em diálogo com os nossos automatismos.
 
-![DIA: O Método DOAR de Autorregulação](./Protocolo_DIA_revisado.png)
-*DIA: O Método DOAR de Autorregulação — Reprogramar o piloto automático mental e regular o estresse integrando o acróstico DOAR à rotina diária.*
+![DIA: O Método DOAR](./Protocolo_DIA_revisado.png)
+*DIA: O Método DOAR — Transformar ações automáticas em atitudes saudáveis.*
 
 ---
 
