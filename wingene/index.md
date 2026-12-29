@@ -18,12 +18,12 @@ A aplicação prática da Wingene através do método VIDA: um itinerário étic
 A atenção que habita o instante presente, forja o caráter pelo método VIDA e encontra o eterno no tempo que passa.
 ### 📄 [Metaconsciência: pensar o sentir, sentir o pensar](./metaconsciencia-pensar-o-sentir-sentir-o-pensar.html) <span class="word-count">[4 min]</span>
 A fusão entre o pensar e o sentir na conquista da metaconsciência, estado de pura presença onde floresce a serena euforia.
+### 📄 [DIA — O Método DOAR de Autorregulação](./protocolo-dia-decisoes-que-integram-o-automatismo.html) <span class="word-count">[14 min]</span>
+A prática cotidiana do DIA: quatro decisões que instruem o automatismo cerebral, alinhando-o à lucidez, aos valores e ao florescimento do Método VIDA.
 ### 📄 [Tecendo a vida: criando no íntimo uma obra pessoal](./tecendo-a-vida-criando-no-intimo-uma-obra-pessoal.html) <span class="word-count">[7 min]</span>
 A arte de tecer a própria existência como uma obra única, moldada pelo tempo, pelo afeto e pelo amadurecimento da razão diante das ilusões do mundo.
 ### 📄 [A Wingene na Família: O Giz Invisível do Exemplo](./a-wingene-na-familia-o-giz-invisivel-do-exemplo.html) <span class="word-count">[3 min]</span>
 Na geometria silenciosa do lar, o exemplo cotidiano atua como um giz invisível que desenha a bússola moral da família.
-### 📄 [Protocolo DIA — O Método DOAR de Autorregulação](./protocolo-dia-decisoes-que-integram-o-automatismo.html) <span class="word-count">[14 min]</span>
-A engenharia cotidiana do Protocolo DIA: quatro decisões que integram o automatismo cerebral à lucidez, aos valores e ao florescimento do Método VIDA.
 ### 📄 [O Sistema GENE: A Arquitetura da Eudaimonia Social](./o-sistema-gene-e-a-wingene-coletiva-a-arquitetura-da-eudaimonia-social.html) <span class="word-count">[10 min]</span>
 A arquitetura coletiva do Sistema GENE como solo fértil para que o florescimento humano e a harmonia social germinem em sua plenitude.
 ### 📄 [Wingene: Frutos perdidos e galhos tortos](./wingene-frutos-perdidos-e-galhos-tortos.html) <span class="word-count">[2 min]</span>
