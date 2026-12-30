@@ -894,9 +894,10 @@ function sincronizarAssets(pastaFonte, pastaDestino, arquivosDestinoMap = null) 
         }
 
         const isMd = nomeArquivo.toLowerCase().endsWith('.md');
+        const isHtml = nomeArquivo.toLowerCase().endsWith('.html');
 
         // Verifica se é para copiar diretamente
-        if (mime === MimeType.JAVASCRIPT || mime === MimeType.HTML || mime === MimeType.JPEG || mime === MimeType.PNG || mime === MimeType.PDF || mime.startsWith('video/') || mime === MimeType.GIF || mime === MimeType.SVG || mime === 'application/x-tex' || nomeArquivo.toLowerCase().endsWith('.tex')  || isMd) {
+        if (mime === MimeType.JAVASCRIPT || mime === MimeType.HTML || isHtml || mime === MimeType.JPEG || mime === MimeType.PNG || mime === MimeType.PDF || mime.startsWith('video/') || mime === MimeType.GIF || mime === MimeType.SVG || mime === 'application/x-tex' || nomeArquivo.toLowerCase().endsWith('.tex') || isMd) {
             let arquivoDestino = null;
             let foiAtualizado = false;
             if (arquivosDestinoMap) {
@@ -920,9 +921,11 @@ function sincronizarAssets(pastaFonte, pastaDestino, arquivosDestinoMap = null) 
                         // Requer adicionar o serviço "Drive API" no editor do Apps Script
                         let blob = arquivo.getBlob();
                         
-                        // Previne erro "Invalid MIME type" na API para arquivos .tex e .md customizados
+                        // Previne erro "Invalid MIME type" na API para arquivos .tex, .md e .html customizados
                         if (mime === 'application/x-tex' || nomeArquivo.toLowerCase().endsWith('.tex') || isMd) {
                             blob.setContentType('text/plain');
+                        } else if (isHtml) {
+                            blob.setContentType('text/html');
                         }
                         
                         Drive.Files.update({
