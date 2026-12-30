@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DIA: O Método DOAR</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: transparent;
+      --fg: #18181b;
+      --muted: #52525b;
+      --card: #f8fafc;
+      --border: #e2e8f0;
+      --primary: #0f172a;
+      --c1: #e11d48;
+      --c2: #d97706;
+      --c3: #0d9488;
+      --c4: #4f46e5;
+      --c5: #16a34a;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --fg: #f4f4f5;
+        --muted: #a1a1aa;
+        --card: #18181b;
+        --border: #27272a;
+        --primary: #f4f4f5;
+        --c1: #e11d48;
+        --c2: #d97706;
+        --c3: #0d9488;
+        --c4: #6366f1;
+        --c5: #16a34a;
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap {
+      padding: 8px 2px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand-tag {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--c1);
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ctrl-btn {
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 500;
+      font-family: inherit;
+      color: var(--fg);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+
+    .ctrl-btn:hover { opacity: 0.82; }
+    .ctrl-btn:focus-visible, .pill:focus-visible {
+      outline: 2px solid var(--c3);
+      outline-offset: 2px;
+    }
+
+    .counter {
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      color: var(--muted);
+      padding: 0 4px;
+    }
+
+    .steps {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      white-space: nowrap;
+      padding-bottom: 2px;
+    }
+
+    .pill {
+      padding: 5px 11px;
+      font-size: 12px;
+      font-family: inherit;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .stage {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      align-items: center;
+    }
+
+    @media (min-width: 600px) {
+      .stage {
+        grid-template-columns: 5fr 7fr;
+      }
+    }
+
+    .visual-box {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border);
+      background: var(--card);
+      border-radius: 12px;
+      padding: 12px;
+      min-height: 170px;
+    }
+
+    .visual-inner {
+      width: 100%;
+      max-width: 215px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .copy {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge {
+      padding: 2px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 999px;
+      color: #ffffff;
+    }
+
+    .when {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 650;
+      line-height: 1.3;
+      color: var(--fg);
+    }
+
+    .desc {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+
+    .tip {
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--fg);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 12px;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+    @keyframes pulseRing {
+      0% { transform: scale(0.88); opacity: 0.75; }
+      70% { transform: scale(1.22); opacity: 0; }
+      100% { transform: scale(1.22); opacity: 0; }
+    }
+    @keyframes breathe {
+      0%, 100% { transform: scale(0.88); opacity: 0.55; }
+      50% { transform: scale(1.12); opacity: 0.95; }
+    }
+    @keyframes driftCloud {
+      0% { transform: translateX(-18px); opacity: 0; }
+      20% { opacity: 0.85; }
+      80% { opacity: 0.85; }
+      100% { transform: translateX(22px); opacity: 0; }
+    }
+    @keyframes drawLine {
+      0% { stroke-dashoffset: 180; }
+      100% { stroke-dashoffset: 0; }
+    }
+    @keyframes waveFlow {
+      0% { transform: translateX(0px); }
+      100% { transform: translateX(-24px); }
+    }
+    @keyframes fadeIn {
+      0% { opacity: 0; }
+      100% { opacity: 1; }
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.35; transform: scale(0.85); }
+      50% { opacity: 1; transform: scale(1.15); }
+    }
+    @keyframes orbitSpin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .anim-float { animation: floatSlow 4.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    .anim-pulse { animation: pulseRing 2.8s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+    .anim-breathe { animation: breathe 5s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    .anim-drift-1 { animation: driftCloud 6s linear infinite; }
+    .anim-drift-2 { animation: driftCloud 7.2s linear 2.2s infinite; }
+    .anim-draw { stroke-dasharray: 180; stroke-dashoffset: 180; animation: drawLine 1.8s ease-out forwards; }
+    .anim-wave { animation: waveFlow 3.6s linear infinite; }
+    .anim-fade { animation: fadeIn 0.4s ease-out both; }
+    .anim-twinkle { animation: twinkle 3s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    .anim-orbit { animation: orbitSpin 18s linear infinite; transform-box: fill-box; transform-origin: center; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .anim-float, .anim-pulse, .anim-breathe, .anim-drift-1,
+      .anim-drift-2, .anim-draw, .anim-wave, .anim-fade,
+      .anim-twinkle, .anim-orbit {
+        animation: none !important;
+        stroke-dashoffset: 0 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">
+        <span class="brand-tag">DIA</span>
+        <span class="brand-sub">Decisões que Instruem o Automatismo</span>
+      </div>
+      <div class="controls">
+        <button id="btn-prev" type="button" class="ctrl-btn" aria-label="Etapa anterior">‹ Anterior</button>
+        <span id="step-counter" class="counter">1/6</span>
+        <button id="btn-next" type="button" class="ctrl-btn" aria-label="Próxima etapa">Próximo ›</button>
+      </div>
+    </div>
+
+    <div id="steps-nav" class="steps" role="tablist" aria-label="Etapas do método DIA"></div>
+
+    <div class="stage">
+      <div class="visual-box">
+        <div id="svg-host" class="visual-inner"></div>
+      </div>
+
+      <div id="copy-host" class="copy">
+        <div class="meta">
+          <span id="badge-step" class="badge"></span>
+          <span id="badge-when" class="when"></span>
+        </div>
+        <h2 id="scene-title" class="title"></h2>
+        <p id="scene-desc" class="desc"></p>
+        <div id="scene-tip" class="tip"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SCENES = [
+      {
+        pill: 'Início',
+        badge: 'Piloto Automático',
+        when: 'Por que o DIA existe',
+        accent: 'var(--c1)',
+        title: 'O corpo reage antes da razão',
+        desc: 'O cérebro cria automatismos para poupar energia. Em vez de lutar contra a corrente, o DIA ensina a direcionar a vela.',
+        tip: 'Doar poucos minutos por dia para cultivar hábitos saudáveis.',
+        svg: () => `
+          <svg viewBox="0 0 200 140" width="100%" role="img" aria-label="Barco à vela navegando sobre ondas suaves">
+            <g class="anim-wave">
+              <path d="M-10 108 Q 14 98, 38 108 T 86 108 T 134 108 T 182 108 T 230 108" fill="none" stroke="var(--c3)" stroke-width="2.5" stroke-linecap="round" opacity="0.65"/>
+              <path d="M-20 120 Q 4 112, 28 120 T 76 120 T 124 120 T 172 120 T 220 120" fill="none" stroke="var(--c3)" stroke-width="2" stroke-linecap="round" opacity="0.35"/>
+            </g>
+            <g class="anim-float">
+              <path d="M62 96 L138 96 L126 109 L74 109 Z" fill="var(--fg)" opacity="0.88"/>
+              <line x1="98" y1="34" x2="98" y2="96" stroke="var(--fg)" stroke-width="2.5" stroke-linecap="round"/>
+              <path d="M100 38 Q 134 62, 130 89 L100 89 Z" fill="var(--c1)" opacity="0.85"/>
+              <path d="M95 48 Q 74 68, 76 89 L95 89 Z" fill="var(--c2)" opacity="0.75"/>
+            </g>
+            <path d="M30 46 Q 48 40, 62 46" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+            <path d="M22 60 Q 42 54, 58 60" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linecap="round" opacity="0.45"/>
+            <text x="100" y="22" text-anchor="middle" font-size="12" fill="var(--muted)">Aproveitar os ventos</text>
+          </svg>
+        `
+      },
+      {
+        pill: 'D · Definir',
+        badge: 'D — Definir',
+        when: 'Manhã · até 2 min',
+        accent: 'var(--c1)',
+        title: 'Âncora ligada a um valor',
+        desc: 'Ligue uma micro-ação a algo que você já faz, no mesmo local, com uma versão mínima para dias corridos.',
+        tip: 'Ex.: "Após o café, na mesa, lerei 10 min (mínimo: 1 página)."',
+        svg: () => `
+          <svg viewBox="0 0 200 140" width="100%" role="img" aria-label="Sol nascendo e pino de âncora">
+            <line x1="28" y1="96" x2="172" y2="96" stroke="var(--border)" stroke-width="2.5" stroke-linecap="round"/>
+            <g class="anim-float">
+              <path d="M56 96 A 28 28 0 0 1 112 96" fill="var(--c1)" opacity="0.2"/>
+              <path d="M62 96 A 22 22 0 0 1 106 96" fill="none" stroke="var(--c1)" stroke-width="3" stroke-linecap="round"/>
+              <line x1="84" y1="54" x2="84" y2="64" stroke="var(--c1)" stroke-width="2.5" stroke-linecap="round"/>
+              <line x1="56" y1="66" x2="63" y2="73" stroke="var(--c1)" stroke-width="2.5" stroke-linecap="round"/>
+              <line x1="112" y1="66" x2="105" y2="73" stroke="var(--c1)" stroke-width="2.5" stroke-linecap="round"/>
+            </g>
+            <g class="anim-float" style="animation-delay: 0.4s">
+              <path d="M138 42 C 126 42, 118 51, 118 62 C 118 76, 138 94, 138 94 C 138 94, 158 76, 158 62 C 158 51, 150 42, 138 42 Z" fill="var(--c1)" opacity="0.18" stroke="var(--c1)" stroke-width="2.5"/>
+              <circle cx="138" cy="61" r="6" fill="var(--c1)"/>
+            </g>
+            <text x="100" y="122" text-anchor="middle" font-size="12" fill="var(--muted)">Ação + Local + Valor</text>
+          </svg>
+        `
+      },
+      {
+        pill: 'O · Observar',
+        badge: 'O — Observar',
+        when: 'Ao longo do dia · Atenção',
+        accent: 'var(--c2)',
+        title: 'Presença sem luta',
+        desc: 'Note impulsos e pensamentos como eventos passageiros, sem reprimi-los nem obedecê-los, e volte ao presente.',
+        tip: 'Troque "não vou conseguir" por "estou tendo esse pensamento".',
+        svg: () => `
+          <svg viewBox="0 0 200 140" width="100%" role="img" aria-label="Olho sereno observando pensamentos passarem como nuvens">
+            <g class="anim-drift-1">
+              <rect x="44" y="16" width="46" height="18" rx="9" fill="var(--c2)" opacity="0.22"/>
+              <circle cx="56" cy="25" r="3" fill="var(--c2)" opacity="0.7"/>
+              <line x1="64" y1="25" x2="82" y2="25" stroke="var(--c2)" stroke-width="2" stroke-linecap="round"/>
+            </g>
+            <g class="anim-drift-2">
+              <rect x="106" y="24" width="52" height="18" rx="9" fill="var(--muted)" opacity="0.18"/>
+              <line x1="118" y1="33" x2="146" y2="33" stroke="var(--muted)" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
+            </g>
+            <path d="M40 82 Q 100 42, 160 82 Q 100 122, 40 82 Z" fill="var(--c2)" opacity="0.12" stroke="var(--c2)" stroke-width="2.8" stroke-linejoin="round"/>
+            <circle cx="100" cy="82" r="18" fill="none" stroke="var(--c2)" stroke-width="2.5" class="anim-pulse"/>
+            <circle cx="100" cy="82" r="16" fill="none" stroke="var(--c2)" stroke-width="2.5"/>
+            <circle cx="100" cy="82" r="7" fill="var(--c2)"/>
+            <text x="100" y="130" text-anchor="middle" font-size="12" fill="var(--muted)">Notar e retornar à presença</text>
+          </svg>
+        `
+      },
+      {
+        pill: 'A · Avaliar',
+        badge: 'A — Avaliar',
+        when: 'Nos gatilhos · 5 a 10 s',
+        accent: 'var(--c3)',
+        title: 'Pausa e leitura realista',
+        desc: 'Expire devagar para dar tempo à razão. Questione o alarme apressado e busque fatos e outra perspectiva.',
+        tip: 'Pergunte: "Que fatos confirmam isso? Há leitura menos hostil?"',
+        svg: () => `
+          <svg viewBox="0 0 200 140" width="100%" role="img" aria-label="Círculo de respiração calma e relógio de pausa">
+            <circle cx="82" cy="70" r="34" fill="var(--c3)" opacity="0.16" class="anim-breathe"/>
+            <circle cx="82" cy="70" r="22" fill="none" stroke="var(--c3)" stroke-width="2.8" class="anim-breathe"/>
+            <circle cx="82" cy="70" r="7" fill="var(--c3)"/>
+            <g transform="translate(132, 62)">
+              <circle cx="0" cy="0" r="22" fill="var(--card)" stroke="var(--fg)" stroke-width="2.5"/>
+              <line x1="0" y1="0" x2="0" y2="-11" stroke="var(--fg)" stroke-width="2.5" stroke-linecap="round"/>
+              <line x1="0" y1="0" x2="9" y2="5" stroke="var(--c3)" stroke-width="2.5" stroke-linecap="round"/>
+            </g>
+            <text x="100" y="124" text-anchor="middle" font-size="12" fill="var(--muted)">Respirar → Reavaliar → Agir</text>
+          </svg>
+        `
+      },
+      {
+        pill: 'R · Registrar',
+        badge: 'R — Registrar',
+        when: 'Noite · até 5 min',
+        accent: 'var(--c4)',
+        title: 'Revisão sem culpa',
+        desc: 'Anote em 3 linhas um episódio do dia (fato, reação, aprendizado), ajuste o ambiente e guarde um instante de lucidez.',
+        tip: 'Recaída não é derrota — é sinal para ajustar o contexto.',
+        svg: () => `
+          <svg viewBox="0 0 200 140" width="100%" role="img" aria-label="Lua crescente, caderno com três linhas e estrela de lucidez">
+            <path d="M58 40 A 26 26 0 1 0 58 94 A 20 20 0 1 1 58 40 Z" fill="var(--c4)" opacity="0.85"/>
+            <rect x="92" y="34" width="64" height="72" rx="10" fill="var(--c4)" opacity="0.12" stroke="var(--c4)" stroke-width="2.5"/>
+            <line x1="106" y1="54" x2="142" y2="54" stroke="var(--c4)" stroke-width="2.8" stroke-linecap="round" class="anim-draw"/>
+            <line x1="106" y1="70" x2="138" y2="70" stroke="var(--c4)" stroke-width="2.8" stroke-linecap="round" class="anim-draw" style="animation-delay: 0.25s"/>
+            <line x1="106" y1="86" x2="132" y2="86" stroke="var(--c4)" stroke-width="2.8" stroke-linecap="round" class="anim-draw" style="animation-delay: 0.5s"/>
+            <path d="M164 26 L167 34 L175 37 L167 40 L164 48 L161 40 L153 37 L161 34 Z" fill="var(--c2)" class="anim-twinkle"/>
+            <text x="100" y="126" text-anchor="middle" font-size="12" fill="var(--muted)">3 linhas + 1 instante lúcido</text>
+          </svg>
+        `
+      },
+      {
+        pill: 'Ciclo · 4 sem',
+        badge: 'Consolidação',
+        when: '2 a 4 semanas → Manutenção',
+        accent: 'var(--c5)',
+        title: 'Do esforço ao hábito natural',
+        desc: 'Escolha um único foco por ciclo. Em 2 a 4 semanas o padrão começa a fluir — e se firma na manutenção contínua.',
+        tip: 'Valores dão o rumo · DIA instrui o hábito · DOAR traz constância.',
+        svg: () => `
+          <svg viewBox="0 0 200 140" width="100%" role="img" aria-label="Ciclo DOAR conectando D, O, A e R em evolução contínua">
+            <circle cx="100" cy="64" r="38" fill="none" stroke="var(--border)" stroke-width="2" stroke-dasharray="5 5" class="anim-orbit"/>
+            <circle cx="100" cy="26" r="13" fill="var(--c1)"/>
+            <text x="100" y="30" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">D</text>
+            <circle cx="138" cy="64" r="13" fill="var(--c2)"/>
+            <text x="138" y="68" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">O</text>
+            <circle cx="100" cy="102" r="13" fill="var(--c3)"/>
+            <text x="100" y="106" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">A</text>
+            <circle cx="62" cy="64" r="13" fill="var(--c4)"/>
+            <text x="62" y="68" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">R</text>
+            <text x="100" y="68" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fg)">DIA</text>
+            <text x="100" y="130" text-anchor="middle" font-size="12" fill="var(--muted)">1 foco · ciclo contínuo</text>
+          </svg>
+        `
+      }
+    ];
+
+    let current = 0;
+
+    const navEl = document.getElementById('steps-nav');
+    const svgHost = document.getElementById('svg-host');
+    const copyHost = document.getElementById('copy-host');
+    const badgeStep = document.getElementById('badge-step');
+    const badgeWhen = document.getElementById('badge-when');
+    const titleEl = document.getElementById('scene-title');
+    const descEl = document.getElementById('scene-desc');
+    const tipEl = document.getElementById('scene-tip');
+    const counterEl = document.getElementById('step-counter');
+    const btnPrev = document.getElementById('btn-prev');
+    const btnNext = document.getElementById('btn-next');
+
+    function buildNav() {
+      navEl.innerHTML = '';
+      SCENES.forEach((s, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.role = 'tab';
+        btn.className = 'pill';
+        btn.textContent = s.pill;
+        btn.addEventListener('click', () => goTo(idx));
+        navEl.appendChild(btn);
+      });
+    }
+
+    function updateNavStyles() {
+      const buttons = navEl.querySelectorAll('button');
+      buttons.forEach((btn, idx) => {
+        const active = idx === current;
+        btn.setAttribute('aria-selected', String(active));
+        if (active) {
+          btn.style.background = SCENES[idx].accent;
+          btn.style.borderColor = SCENES[idx].accent;
+          btn.style.color = '#ffffff';
+          btn.style.fontWeight = '600';
+        } else {
+          btn.style.background = 'var(--card)';
+          btn.style.borderColor = 'var(--border)';
+          btn.style.color = 'var(--muted)';
+          btn.style.fontWeight = '400';
+        }
+      });
+    }
+
+    function renderScene() {
+      const s = SCENES[current];
+      updateNavStyles();
+
+      svgHost.innerHTML = s.svg();
+      badgeStep.textContent = s.badge;
+      badgeStep.style.background = s.accent;
+      badgeWhen.textContent = s.when;
+      titleEl.textContent = s.title;
+      descEl.textContent = s.desc;
+      tipEl.textContent = s.tip;
+      counterEl.textContent = `${current + 1}/${SCENES.length}`;
+
+      copyHost.classList.remove('anim-fade');
+      void copyHost.offsetWidth;
+      copyHost.classList.add('anim-fade');
+    }
+
+    function goTo(idx) {
+      current = (idx + SCENES.length) % SCENES.length;
+      renderScene();
+    }
+
+    btnPrev.addEventListener('click', () => goTo(current - 1));
+    btnNext.addEventListener('click', () => goTo(current + 1));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') goTo(current + 1);
+      if (e.key === 'ArrowLeft') goTo(current - 1);
+    });
+
+    buildNav();
+    renderScene();
+  </script>
+</body>
+</html>

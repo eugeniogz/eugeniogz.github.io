@@ -18,7 +18,26 @@ Grande parte das nossas imperfeições não refletem nossos valores; surgem do "
 
 Apoiado nos estudos recentes, criamos o **DIA — Decisões que Instruem o Automatismo**. Essas decisões consistem em quatro passos diários que compõem o Método **DOAR** (**D**efinir, **O**bservar, **A**valiar, **R**egistrar). Mais que uma sigla, **doar** resume o gesto: dedicar uma pequena parte do dia ao cultivo de automatismos saudáveis — em benefício de si mesmo e de quem está por perto. Em vez de travar uma guerra perdida contra a automaticidade cerebral — o que seria biologicamente inviável —, o DIA propõe **reprogramar o piloto automático mental e regular o estresse integrando o acróstico DOAR à rotina diária**: colocando escolhas conscientes em diálogo com os nossos automatismos.
 
-![DIA: O Método DOAR](./Protocolo_DIA_revisado.png)
+<style>
+  .dia-anim-frame { width: 100%; height: 340px; border: 0; display: block; background: transparent; }
+  .dia-print-only { display: none; }
+  @media (max-width: 600px) {
+    .dia-anim-frame { height: 480px; }
+  }
+  @media print {
+    .dia-screen-only { display: none !important; }
+    .dia-print-only { display: block !important; }
+  }
+</style>
+
+<div class="dia-screen-only">
+  <iframe class="dia-anim-frame" src="./dia-doar-animacao.html" title="DIA: O Método DOAR — Explicação interativa" loading="lazy"></iframe>
+</div>
+
+<div class="dia-print-only">
+  <img src="./Protocolo_DIA_revisado.png" alt="DIA: O Método DOAR" style="width: 100%; height: auto;" />
+</div>
+
 *DIA: O Método DOAR — Transformar ações automáticas em atitudes saudáveis.*
 
 ---
