@@ -107,7 +107,7 @@
     }
 
     .ctrl-btn:hover { opacity: 0.82; }
-    .ctrl-btn:focus-visible, .pill:focus-visible {
+    .ctrl-btn:focus-visible {
       outline: 2px solid var(--c3);
       outline-offset: 2px;
     }
@@ -117,28 +117,6 @@
       font-variant-numeric: tabular-nums;
       color: var(--muted);
       padding: 0 4px;
-    }
-
-    .steps {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      overflow-x: auto;
-      white-space: nowrap;
-      padding-bottom: 2px;
-    }
-
-    .pill {
-      padding: 5px 11px;
-      font-size: 12px;
-      font-family: inherit;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--muted);
-      cursor: pointer;
-      flex-shrink: 0;
-      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
     }
 
     .stage {
@@ -299,8 +277,6 @@
         <button id="btn-next" type="button" class="ctrl-btn" aria-label="Próxima etapa">Próximo ›</button>
       </div>
     </div>
-
-    <div id="steps-nav" class="steps" role="tablist" aria-label="Etapas do método DIA"></div>
 
     <div class="stage">
       <div class="visual-box">
@@ -470,7 +446,6 @@
 
     let current = 0;
 
-    const navEl = document.getElementById('steps-nav');
     const svgHost = document.getElementById('svg-host');
     const copyHost = document.getElementById('copy-host');
     const badgeStep = document.getElementById('badge-step');
@@ -482,41 +457,8 @@
     const btnPrev = document.getElementById('btn-prev');
     const btnNext = document.getElementById('btn-next');
 
-    function buildNav() {
-      navEl.innerHTML = '';
-      SCENES.forEach((s, idx) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.role = 'tab';
-        btn.className = 'pill';
-        btn.textContent = s.pill;
-        btn.addEventListener('click', () => goTo(idx));
-        navEl.appendChild(btn);
-      });
-    }
-
-    function updateNavStyles() {
-      const buttons = navEl.querySelectorAll('button');
-      buttons.forEach((btn, idx) => {
-        const active = idx === current;
-        btn.setAttribute('aria-selected', String(active));
-        if (active) {
-          btn.style.background = SCENES[idx].accent;
-          btn.style.borderColor = SCENES[idx].accent;
-          btn.style.color = '#ffffff';
-          btn.style.fontWeight = '600';
-        } else {
-          btn.style.background = 'var(--card)';
-          btn.style.borderColor = 'var(--border)';
-          btn.style.color = 'var(--muted)';
-          btn.style.fontWeight = '400';
-        }
-      });
-    }
-
     function renderScene() {
       const s = SCENES[current];
-      updateNavStyles();
 
       svgHost.innerHTML = s.svg();
       badgeStep.textContent = s.badge;
@@ -544,7 +486,6 @@
       if (e.key === 'ArrowLeft') goTo(current - 1);
     });
 
-    buildNav();
     renderScene();
   </script>
 </body>
