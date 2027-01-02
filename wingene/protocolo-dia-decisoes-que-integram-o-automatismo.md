@@ -76,6 +76,10 @@ Antes de iniciar, o DIA recomenda evitar o erro clássico de tentar reformar a v
 
 Esse foco pode ser pessoal (como leitura, sono ou atividade física), relacional (como escuta sem interrupções ou refeições sem telas) ou contemplativo (como uma pausa silenciosa ao fim da tarde).
 
+### E os automatismos menores ou esporádicos?
+
+Nem todo deslize automático merece ocupar o foco de um ciclo de quatro semanas. Esquecimentos operacionais eventuais — como sair de casa sem os óculos escuros ou sem o guarda-chuva — não envolvem conflito emocional profundo e não justificam vigilância diária. Nesses casos, basta aplicar uma versão pontual do **Definir**: resolver pelo **design do ambiente** (deixar os óculos sempre junto às chaves ou manter um par reserva no carro) ou por um micro-gatilho situacional (*"ao pegar a chave para sair de dia, olho para o aparador"*). Esse tipo de automatismo só passa a merecer um ciclo do DIA quando se revela sintoma de um padrão maior — como viver em pressa crônica e dispersão —, caso em que o foco deixa de ser o objeto esquecido e passa a ser a **presença nas transições do dia**.
+
 ---
 
 ## As 4 Decisões do Método DOAR
@@ -195,6 +199,7 @@ No aplicativo [**Wingene VIDA**](https://blog.wingene.com.br/wingene-vida-app/),
 - **Propósitos com meta e frequência:** ao criar um Propósito ativo, o campo de *meta e frequência* permite registrar a âncora da manhã (**Definir**) — incluindo o contexto (após qual ação e em qual local) e a versão mínima para dias corridos.
 - **Diário pessoal livre:** anotações breves sobre padrões de distração (**Observar**), gatilhos e reavaliações (**Avaliar**), aprendizados e instantes de *Kairós* (**Registrar**) alimentam o espelho de padrões nos quatro eixos do Método VIDA, mostrando como imperfeições se convertem em decisões mais lúcidas e maior presença.
 - **Evolução em ciclo de quatro semanas:** as revisões periódicas de cada Propósito acompanham o percurso etapa a etapa ao longo das quatro semanas até a fase de manutenção contínua, cruzando os novos registros do diário com a meta definida para revelar avanços reais, transformar recaídas em ajustes de contexto e consolidar constância em caráter.
+- **Filtro para automatismos menores:** preserve a lista de **Propósitos** para hábitos e valores estruturantes, evitando transformá-la em lista de lembretes operacionais. Esquecimentos pontuais resolvem-se no ambiente físico; só vale registrá-los no diário livre (nos eixos **Atenção** ou **Imperfeições**) quando indicarem um padrão recorrente — como pressa ou dispersão —, deixando que as revisões periódicas revelem se há uma causa mais profunda a trabalhar.
 
 Na síntese da Wingene, instruir o automatismo não significa endurecer a mente sob vigilância perpétua nem se render aos impulsos. Significa usar o conhecimento científico sobre como o cérebro opera para colocar nossa herança biológica a serviço da escolha consciente — abrindo clareiras no cotidiano onde os valores deixam de ser discurso, as imperfeições viram aprendizado e a atenção devolve à vida o sabor da lucidez e da *serena euforia*.
 
